@@ -40,3 +40,4 @@ ADR-0001 … 0011 were accepted with the RiseWise Knowledge Source Model v0.1 ([
 | [0032](0032-unverified-and-insufficient-evidence-claim-statuses.md) | UNVERIFIED and INSUFFICIENT_EVIDENCE claim statuses | Accepted |
 | [0033](0033-llm-proposals-deterministic-validation-and-non-llm-acceptance.md) | LLM proposals, deterministic validation and non-LLM acceptance | Accepted |
 | [0034](0034-interpretation-semantics-attribution-and-llm-origin.md) | Interpretation semantics, attribution and LLM origin | Accepted |
+| [0035](0035-unsourced-propositions-grounding-and-reasoning-eligibility.md) | Unsourced propositions, grounding and reasoning eligibility | Accepted |

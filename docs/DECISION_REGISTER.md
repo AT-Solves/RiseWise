@@ -38,11 +38,11 @@
 
 ## Status summary
 
-Verified against the entries below (78 entries; every entry appears exactly once in the index).
+Verified against the entries below (79 entries; every entry appears exactly once in the index).
 
 | Status | Count | Entries |
 |---|---|---|
-| APPROVED | 47 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078 |
+| APPROVED | 48 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079 |
 | OPEN | 11 | DR-009, DR-010, DR-032, DR-041, DR-042, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
 | REVIEW_REQUIRED | 14 | DR-030, DR-031, DR-034, DR-035, DR-036, DR-037, DR-038, DR-039, DR-040, DR-044, DR-045, DR-046, DR-050, DR-051 |
 | BLOCKED | 1 | DR-033 |
@@ -51,7 +51,7 @@ Verified against the entries below (78 entries; every entry appears exactly once
 | RESOLVED | 3 | DR-006, DR-058, DR-059 |
 | SUPERSEDED | 0 | — |
 | REJECTED | 0 | — |
-| **Total** | **78** | |
+| **Total** | **79** | |
 
 ## Index
 
@@ -135,6 +135,7 @@ Verified against the entries below (78 entries; every entry appears exactly once
 | DR-076 | UNVERIFIED means status evaluation not completed; INSUFFICIENT_EVIDENCE is an evaluation outcome | PRODUCT, ARCHITECTURE | APPROVED |
 | DR-077 | LLM authority over reasoning inputs: propose, validate, accept | PRODUCT, ARCHITECTURE, SECURITY | APPROVED |
 | DR-078 | Interpretation semantics: source Interpretation records, the INTERPRETATION kind, attribution and LLM origin | PRODUCT, ARCHITECTURE | APPROVED |
+| DR-079 | Unsourced propositions and model knowledge: grounding, eligibility and recalled citations | PRODUCT, ARCHITECTURE | APPROVED |
 
 ---
 
@@ -964,6 +965,7 @@ Verified against the entries below (78 entries; every entry appears exactly once
 - **Reviewer:** product owner · **Review trigger:** definition of claim statuses (PR-044, PR-093)
 - **Note (2026-11-03):** The meaning of `INFERRED` is now recorded by [DR-075](#dr-075--inferred-is-a-derivation-status-not-a-confidence-origin-or-kind-marker); the interaction of `FACT` with `INFERENCE` and all other items listed under *Not decided* remain not decided. This entry is otherwise unchanged.
 - **Note (2026-11-28):** The Interpretation-semantics item listed above as not decided is now addressed by DR-078; kind exclusivity remains not decided.
+- **Note (2026-11-28):** The unsourced-GENERAL-knowledge item listed above as not decided is now addressed by DR-079.
 
 ---
 
@@ -984,6 +986,7 @@ Verified against the entries below (78 entries; every entry appears exactly once
 - **Note (2026-11-03):** The meaning of `INFERRED`, listed above as not decided, is now recorded by [DR-075](#dr-075--inferred-is-a-derivation-status-not-a-confidence-origin-or-kind-marker), which confirms that an evidence relationship by itself is not an inference and does not make a claim `INFERRED`. All other items listed under *Not decided* remain not decided. This entry is otherwise unchanged.
 - **Note (2026-11-28):** The LLM boundary listed above as not decided (locating passages, proposing EvidenceAnchors, `EVIDENCE` propositions, evidence relationships and polarity, human confirmation) is now addressed by [DR-077](#dr-077--llm-authority-over-reasoning-inputs-propose-validate-accept): such proposals are inactive until deterministic validation and, for semantic judgments, accountable human acceptance; polarity acceptance must be explicit. The evidence-relationship representation and all other items listed under *Not decided* remain not decided. This entry is otherwise unchanged.
 - **Note (2026-11-28):** The P7 item listed above as not decided is now addressed by DR-078; the evidence-relationship representation remains not decided.
+- **Note (2026-11-28):** The treatment of unsourced GENERAL model knowledge, listed above as not decided, is now addressed by DR-079; this entry's definition of `EVIDENCE` is unchanged.
 
 ---
 
@@ -1025,6 +1028,7 @@ Verified against the entries below (78 entries; every entry appears exactly once
 - **Reviewer:** product owner · **Review trigger:** decision on status coexistence, lifecycle and persistence; definition of claim statuses (PR-044, PR-093)
 - **Note (2026-11-28):** Per [DR-077](#dr-077--llm-authority-over-reasoning-inputs-propose-validate-accept), accepting a claim for use as a premise is not status evaluation: an accepted premise may remain `UNVERIFIED`, and premise acceptance neither declares truth nor sets any status. The effect of an `UNVERIFIED` accepted premise on derived claims remains open (GAP-1b). This entry is otherwise unchanged.
 - **Note (2026-11-28):** P7, listed above as not decided, is now addressed by DR-078.
+- **Note (2026-11-28):** P6 (unsourced GENERAL knowledge), listed above as not decided, is now addressed by DR-079.
 
 ---
 
@@ -1044,6 +1048,7 @@ Verified against the entries below (78 entries; every entry appears exactly once
 - **Revisit if:** GAP-1b status rules, the reasoning-record definition, a provider or external-processing decision, or multi-user workflows change the assumptions
 - **Reviewer:** product owner · **Review trigger:** GAP-1b status rules; reasoning-record definition; PR-174 / PR-193 decisions; multi-user workflows
 - **Note (2026-11-28):** The verified-LLM-interpretation question deferred to P7 (ADR-0033 §8) is addressed by DR-078 (5A); the annotation side of ADR-0009 vs ADR-0019 / DR-056 remains with DR-065.
+- **Note (2026-11-28):** P6, listed above as not decided, is now addressed by DR-079, which defines "otherwise eligible" in P5-10 for unsourced propositions; P5-10 is unchanged.
 
 ---
 
@@ -1068,6 +1073,28 @@ Verified against the entries below (78 entries; every entry appears exactly once
 - **Risk if ignored:** commentary or LLM readings presented as source meaning; curated or LLM records substituting for source text; traditional attribution presented as verified authorship; verification mistaken for authorisation to use
 - **Revisit if:** D7 is decided; kind exclusivity, the reasoning-record representation, DR-049 or authorship verification are decided
 - **Reviewer:** product owner · **Review trigger:** D7 (`SUTRA_TYPE`) decision; reasoning-record architecture; DR-049
+- **Note (2026-11-28):** P6 (unsourced GENERAL model knowledge), listed above as not decided, is now addressed by DR-079. The P6/P7 label inconsistency recorded in D9 is unchanged.
+
+---
+
+### DR-079 — Unsourced propositions and model knowledge: grounding, eligibility and recalled citations
+`PRODUCT` `ARCHITECTURE` · **APPROVED** · 2026-11-28
+- **Decision (approved 2026-11-28; product owner explicitly approved P6-1 … P6-8):**
+  (P6-1) Every proposition has a grounding classification, independent of its epistemic kind, origin and status. A proposition may have direct-source bases and/or derivation bases. A direct-source basis is an `EVIDENCE` proposition grounded in an identified, held, anchored passage satisfying DR-022, or an accepted supporting evidence-to-claim relationship to such material. A derivation basis is an explicit reasoning relationship from stated premises; it is eligible only if every premise it relies on has an eligible basis and the step is accepted as DR-077 requires. A proposition is DIRECTLY SOURCED if it has at least one eligible direct-source basis, and DERIVED if it has at least one eligible derivation basis. A proposition with no eligible direct-source or derivation basis is classified as UNSOURCED. A proposition may have several bases, including ineligible ones, which remain recorded and visible. Grounding is not status and establishes neither sufficiency nor truth.
+  (P6-2) Reasoning eligibility is determined per reasoning operation, not per proposition. Under O1, a derivation step, a use of a proposition as a premise, or the consumption of an input by status computation is status-affecting only if every input it actually relies on has an eligible basis and has been accepted as DR-077 requires. An operation relying on any unsourced input is not status-affecting; it may be recorded and shown as conditional, with its unsourced dependency visible. A source relationship supports eligibility only through its own path and never makes eligible a different path that relies on an unsourced dependency. When a proposition is later used as a premise, only its eligible bases may be relied on, and no contribution from an ineligible basis is carried forward. Reasoning derived from eligible premises remains eligible although no source passage states its conclusion. This defines "otherwise eligible" in DR-077 P5-10; P5-10 is unchanged.
+  (P6-3) Unsourced propositions may be recorded, displayed with a label, used as discovery leads or candidate claims, and declared as explicit assumptions whose dependencies are visible (PR-040, PR-041). They are not status-affecting inputs. Whether accepted assumptions may affect status is deferred until status rules are decided (PR-044, PR-093).
+  (P6-4) An LLM statement that a source says something, made without a located and anchored passage, may carry the asserted `EVIDENCE` kind (DR-074) but is unsourced: it is never grounded evidence, never shown as a verified citation, and is a discovery lead only. Before it can take part in an evidential relationship, the source must be held and eligible (DR-022), a passage located and anchored (DR-067, DR-070, DR-071), fidelity checked against that passage (DR-077 P5-7; DR-078 D5), and use in context accepted (DR-077). Attribution of the work to an author remains a separate proposition (DR-078). Discrepancies between the recalled statement and the source are recorded, not silently corrected.
+  (P6-5) This decision defines no status transition, threshold or computation. `UNVERIFIED` and `INSUFFICIENT_EVIDENCE` keep their DR-076 meanings; status rules remain governed by PR-044 / PR-093. P6-2 governs only which inputs status computation may consume.
+  (P6-6) Eligibility follows grounding, not declared origin. An ungrounded proposition remains ineligible whether LLM-authored, copied or paraphrased by a human, repeated by another model or accepted by a human. Known origin is preserved; unknown origin is recorded as unknown and never invented. Acceptance does not change grounding, origin or evidential standing. Grounding changes only through anchoring with accepted relationships (P6-4) or valid derivation (P6-1).
+  (P6-7) Tarka may display unsourced explanations, hypotheses, candidate claims, research leads and assumptions. Unsourced content must be clearly labelled with its grounding classification and known origin. Where the content is model-originated, its available model provenance must also be disclosed. Unknown origin must remain explicitly unknown. Unsourced content must not be presented as an evidence-backed answer or finding. Where eligible evidence is absent, Tarka discloses that limitation (PR-161, PR-162). Displaying unsourced content does not constitute acceptance and does not make it an accepted premise or a status-affecting input. A model's self-reported confidence is never presented as evidential uncertainty.
+  (P6-8) These rules are domain-neutral (PR-034); stricter domain constraints (e.g. PR-115, DR-048) are unaffected.
+- **Why:** completes the treatment of model knowledge left open by DR-073 … DR-078 within DR-017, DR-019, DR-061 and PR-122; prevents recalled citations and re-authored model output from entering reasoning as grounded inputs; preserves legitimate derivation and visible assumptions.
+- **Not decided:** status definitions, thresholds, transitions and propagation, including whether partially supported premises propagate standing (PR-044, PR-093); whether accepted assumptions may affect status (O2 revisit); the meaning of `ASSUMPTION`; kind exclusivity; formal-inference acceptance; reasoning-record, derivation and grounding representation; the representation of bases, reasoning paths and dependencies (reasoning-record architecture study); provider, deployment and external processing (DR-009, PR-174, PR-193); LLM tool use (PR-213); confidence bands (PR-163); evaluation thresholds (PR-201, PR-203); web capture and curated corpora (PR-214, DR-043); renaming the P6/P7 labels (DR-078 D9).
+- **Sources:** product-owner decision (session, 2026-11-28; P6 study and revisions); [ADR-0035](architecture/decisions/0035-unsourced-propositions-grounding-and-reasoning-eligibility.md) · **Related:** DR-003, DR-017, DR-019, DR-022, DR-061, DR-067, DR-070, DR-071, DR-073 … DR-078, ADR-0009, ADR-0010, ADR-0030 … ADR-0034, PR-034, PR-035, PR-040, PR-041, PR-044, PR-093, PR-115, PR-122, PR-152, PR-160 … PR-162, PR-210
+- **Allowed:** labelled display of unsourced explanations, hypotheses, candidate claims, research leads and explicit assumptions; reasoning operations whose inputs all have eligible bases · **Not allowed:** status-affecting reasoning that relies on an unsourced input, including where the proposition also has a source relationship; carrying forward a contribution from an ineligible basis; recalled citations shown as citations or used as grounded evidence; grounding, origin or standing changed by acceptance, repetition, model agreement, paraphrase or re-authoring; invented origin; unsourced content presented as an evidence-backed answer or finding; display treated as acceptance; reading this decision as defining any status transition or resolving any item under *Not decided*
+- **Risk if ignored:** model knowledge or fabricated citations laundered into reasoning; legitimate derivation or assumptions wrongly excluded
+- **Revisit if:** status rules are decided (O2 revisit); provider or tool-use decisions change the risk profile
+- **Reviewer:** product owner · **Review trigger:** PR-044 / PR-093 status rules; DR-009
 
 ---
 
@@ -1075,6 +1102,7 @@ Verified against the entries below (78 entries; every entry appears exactly once
 
 | Date | Change |
 |---|---|
+| 2026-11-28 | DR-079 approved (ADR-0035): unsourced propositions and model knowledge — grounding classification (directly sourced / derived / unsourced) by bases; reasoning eligibility per operation on the inputs actually relied on (defines "otherwise eligible" in DR-077 P5-10); explicit assumptions visible but not status-affecting (O2 revisit deferred); recalled citations are unsourced discovery leads; no status transitions defined; eligibility follows grounding, not origin; labelled display with disclosure; domain-neutral. Dated notes added to DR-073, DR-074, DR-076, DR-077 and DR-078 (wording unchanged). |
 | 2026-11-28 | DR-078 approved (ADR-0034): Interpretation semantics — source Interpretation entity and `INTERPRETATION` kind distinct; attribution, source-text observation and reading are separate propositions; the anchored passage is the evidential material and the record never substitutes for it; authorship is a separate attribution proposition; LLM-authored readings never evidence; LLM extractions keep `LLM_PROPOSED`, with verification separate from acceptance; `SUTRA_TYPE` deferred; P6/P7 label and §11f heading inconsistencies recorded. Dated notes added to DR-017, DR-073, DR-074, DR-076 and DR-077 (wording unchanged). |
 | 2026-11-28 | DR-077 approved (ADR-0033): LLM authority over reasoning inputs — proposals inactive until required validation and acceptance; mechanical properties validated deterministically; semantic judgments accepted only by an explicit action of an accountable human; acceptance is authorization for use, not proof or status-setting; no LLM-as-judge; origin preserved; verbatim/paraphrase/in-context rules; rights- and privacy-scoped discovery disclosure; premise acceptance context-specific and origin-neutral; GENERAL MVP boundary. Dated notes added to DR-003, DR-074, DR-075 and DR-076 (wording unchanged). |
 | 2026-11-03 | DR-076 approved (ADR-0032): claim-status `UNVERIFIED` = status evaluation not yet completed (origin-neutral; DR-003's LLM rule is an application); `INSUFFICIENT_EVIDENCE` = evaluation outcome; the two are distinct; claim-status `UNVERIFIED` separated from source- and licence-verification `UNVERIFIED` (no rename); "verification rules" in DR-003/PR-032 clarified. Dated notes added to DR-003 and DR-075 (wording unchanged). Lifecycle, thresholds, persistence, propagation, coexistence and OQ-E21 remain open. |
