@@ -40,7 +40,7 @@ Adopt P6-1 … P6-8, as set out in DR-079 and reproduced here:
 
 **(P6-7)** Tarka may display unsourced explanations, hypotheses, candidate claims, research leads and assumptions. Unsourced content must be clearly labelled with its grounding classification and known origin. Where the content is model-originated, its available model provenance must also be disclosed. Unknown origin must remain explicitly unknown. Unsourced content must not be presented as an evidence-backed answer or finding. Where eligible evidence is absent, Tarka discloses that limitation (PR-161, PR-162). Displaying unsourced content does not constitute acceptance and does not make it an accepted premise or a status-affecting input. A model's self-reported confidence is never presented as evidential uncertainty.
 
-**(P6-8)** These rules are domain-neutral (PR-034); stricter domain constraints (e.g. PR-115, DR-048) are unaffected.
+**(P6-8)** This policy is domain-neutral. Any stricter domain-specific constraints, where separately approved, remain unaffected.
 
 ## 4. Grounding classification versus reasoning eligibility
 The two concepts are independent:
@@ -51,7 +51,7 @@ Illustrative cases:
 
 | Case | Grounding classification | Reasoning eligibility under O1 |
 |---|---|---|
-| "Book B (snapshot S) states P", anchored; or claim P with an accepted supporting relationship to an anchored passage | DIRECTLY SOURCED | Eligible as a status input; eligible as a premise once accepted as one (DR-077 P5-10) |
+| "Book B (snapshot S) states P", anchored; or claim P with an accepted supporting relationship to an anchored passage | DIRECTLY SOURCED | Eligible as a status input once any acceptance required by DR-077 has been given; eligible as a premise once accepted as one (DR-077 P5-10) |
 | X and W are directly sourced, and an accepted step derives Z1 | DERIVED | The step and later use of Z1 are eligible |
 | Assumption A is declared and visible, and X + A gives Z2 | A and Z2: UNSOURCED (Z2 unless it has another eligible basis) | Recorded and shown as depending on A; not status-affecting |
 | Source supports X, an LLM supplies unsourced Y, and Z is derived from X + Y | Z: UNSOURCED | The X + Y → Z operation is not status-affecting; X's own source does not make it eligible |
