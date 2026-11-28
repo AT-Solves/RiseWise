@@ -38,11 +38,11 @@
 
 ## Status summary
 
-Verified against the entries below (77 entries; every entry appears exactly once in the index).
+Verified against the entries below (78 entries; every entry appears exactly once in the index).
 
 | Status | Count | Entries |
 |---|---|---|
-| APPROVED | 46 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077 |
+| APPROVED | 47 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078 |
 | OPEN | 11 | DR-009, DR-010, DR-032, DR-041, DR-042, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
 | REVIEW_REQUIRED | 14 | DR-030, DR-031, DR-034, DR-035, DR-036, DR-037, DR-038, DR-039, DR-040, DR-044, DR-045, DR-046, DR-050, DR-051 |
 | BLOCKED | 1 | DR-033 |
@@ -51,7 +51,7 @@ Verified against the entries below (77 entries; every entry appears exactly once
 | RESOLVED | 3 | DR-006, DR-058, DR-059 |
 | SUPERSEDED | 0 | — |
 | REJECTED | 0 | — |
-| **Total** | **77** | |
+| **Total** | **78** | |
 
 ## Index
 
@@ -134,6 +134,7 @@ Verified against the entries below (77 entries; every entry appears exactly once
 | DR-075 | INFERRED is a derivation status, not a confidence, origin or kind marker | PRODUCT, ARCHITECTURE | APPROVED |
 | DR-076 | UNVERIFIED means status evaluation not completed; INSUFFICIENT_EVIDENCE is an evaluation outcome | PRODUCT, ARCHITECTURE | APPROVED |
 | DR-077 | LLM authority over reasoning inputs: propose, validate, accept | PRODUCT, ARCHITECTURE, SECURITY | APPROVED |
+| DR-078 | Interpretation semantics: source Interpretation records, the INTERPRETATION kind, attribution and LLM origin | PRODUCT, ARCHITECTURE | APPROVED |
 
 ---
 
@@ -319,6 +320,7 @@ Verified against the entries below (77 entries; every entry appears exactly once
 - **Risk if ignored:** fabricated evidence
 - **Revisit if:** never
 - **Reviewer:** — · **Review trigger:** —
+- **Note (2026-11-28):** DR-078 clarifies that 'LLM interpretations' covers both LLM-authored readings and LLM-proposed extractions, and that `LLM_PROPOSED` is the Interpretation-specific expression of `origin: LLM`.
 
 ### DR-018 — No silent merging of editions
 `ARCHITECTURE` `SCHOLARLY` · **APPROVED** · 2026-10-26
@@ -961,6 +963,7 @@ Verified against the entries below (77 entries; every entry appears exactly once
 - **Revisit if:** status definitions or the kind/status relationship make the asserted-kind reading unworkable
 - **Reviewer:** product owner · **Review trigger:** definition of claim statuses (PR-044, PR-093)
 - **Note (2026-11-03):** The meaning of `INFERRED` is now recorded by [DR-075](#dr-075--inferred-is-a-derivation-status-not-a-confidence-origin-or-kind-marker); the interaction of `FACT` with `INFERENCE` and all other items listed under *Not decided* remain not decided. This entry is otherwise unchanged.
+- **Note (2026-11-28):** The Interpretation-semantics item listed above as not decided is now addressed by DR-078; kind exclusivity remains not decided.
 
 ---
 
@@ -980,6 +983,7 @@ Verified against the entries below (77 entries; every entry appears exactly once
 - **Reviewer:** product owner · **Review trigger:** Tarka evidence-relationship architecture (GAP-1); definition of claim statuses (PR-044, PR-093)
 - **Note (2026-11-03):** The meaning of `INFERRED`, listed above as not decided, is now recorded by [DR-075](#dr-075--inferred-is-a-derivation-status-not-a-confidence-origin-or-kind-marker), which confirms that an evidence relationship by itself is not an inference and does not make a claim `INFERRED`. All other items listed under *Not decided* remain not decided. This entry is otherwise unchanged.
 - **Note (2026-11-28):** The LLM boundary listed above as not decided (locating passages, proposing EvidenceAnchors, `EVIDENCE` propositions, evidence relationships and polarity, human confirmation) is now addressed by [DR-077](#dr-077--llm-authority-over-reasoning-inputs-propose-validate-accept): such proposals are inactive until deterministic validation and, for semantic judgments, accountable human acceptance; polarity acceptance must be explicit. The evidence-relationship representation and all other items listed under *Not decided* remain not decided. This entry is otherwise unchanged.
+- **Note (2026-11-28):** The P7 item listed above as not decided is now addressed by DR-078; the evidence-relationship representation remains not decided.
 
 ---
 
@@ -1020,6 +1024,7 @@ Verified against the entries below (77 entries; every entry appears exactly once
 - **Revisit if:** the status lifecycle, coexistence or persistence decisions make these definitions unworkable
 - **Reviewer:** product owner · **Review trigger:** decision on status coexistence, lifecycle and persistence; definition of claim statuses (PR-044, PR-093)
 - **Note (2026-11-28):** Per [DR-077](#dr-077--llm-authority-over-reasoning-inputs-propose-validate-accept), accepting a claim for use as a premise is not status evaluation: an accepted premise may remain `UNVERIFIED`, and premise acceptance neither declares truth nor sets any status. The effect of an `UNVERIFIED` accepted premise on derived claims remains open (GAP-1b). This entry is otherwise unchanged.
+- **Note (2026-11-28):** P7, listed above as not decided, is now addressed by DR-078.
 
 ---
 
@@ -1038,6 +1043,31 @@ Verified against the entries below (77 entries; every entry appears exactly once
 - **Risk if ignored:** an LLM sets claim status indirectly through the inputs status rules consume; accepted model output is laundered as human judgment
 - **Revisit if:** GAP-1b status rules, the reasoning-record definition, a provider or external-processing decision, or multi-user workflows change the assumptions
 - **Reviewer:** product owner · **Review trigger:** GAP-1b status rules; reasoning-record definition; PR-174 / PR-193 decisions; multi-user workflows
+- **Note (2026-11-28):** The verified-LLM-interpretation question deferred to P7 (ADR-0033 §8) is addressed by DR-078 (5A); the annotation side of ADR-0009 vs ADR-0019 / DR-056 remains with DR-065.
+
+---
+
+### DR-078 — Interpretation semantics: source Interpretation records, the INTERPRETATION kind, attribution and LLM origin
+`PRODUCT` `ARCHITECTURE` · **APPROVED** · 2026-11-28
+- **Decision (approved 2026-11-28; product owner explicitly approved the P7 Interpretation Semantics Study positions D1–D9, including the Focused Clarification and the Final Attribution Clarification):**
+  (D1) The Source Model `Interpretation` entity and the Tarka `INTERPRETATION` epistemic kind are distinct concepts with a defined relationship. The entity is a source-layer record of an attributed reading (source-model.md §3); the kind classifies a reasoning proposition whose content is a reading or meaning. They do not map one-to-one.
+  (D2) A statement such as "Source W, traditionally attributed to X, states that Y means Z" comprises separate propositions: the source-text observation "Source W states that Y means Z", which reports what a source contains and may be classified `EVIDENCE` (DR-074); the attribution of W to X, which is a separate proposition with its own provenance and basis and remains visibly flagged where it is traditional rather than independently verified; and the reading "Y means Z", which may be classified `INTERPRETATION`. Kind exclusivity is not decided, and this decision does not determine the kind of classification propositions.
+  (D3) The evidential material is the anchored source passage in which the reading is stated, reached through an EvidenceAnchor satisfying DR-022. An EvidenceAnchor establishes what text an identified source contains at a locus, not who authored it; attribution to an author is a separate proposition with its own provenance and basis, is not established by source verification, and is not implied to be verified. An Interpretation record is never itself evidence and never a substitute for its underlying passage; a non-LLM record may serve as a route to ground `EVIDENCE` propositions reporting what that passage states. Where the structured Interpretation record differs from the underlying passage in its representation of the passage's content, the passage governs. Attribution to an author remains a separate proposition governed by its own provenance and verification basis. The bearing of a reading on the meaning of the interpreted text is represented only through an evidence-to-claim relationship accepted by an accountable human (DR-077). A commentator's reading is never presented as what the interpreted text itself says.
+  (D4) A Tarka- or LLM-generated interpretation is an `INTERPRETATION`-kind proposal with LLM origin, inactive until an accountable human accepts it for a stated reasoning context (DR-077). Acceptance does not change its origin, make it source evidence, attribute it to any source or human author, declare it `FACT` or assign any status.
+  (D5) An LLM-authored reading never becomes evidence. The extraction by an LLM of an attributed-reading statement from source text follows this sequence: (1) the LLM proposes extraction of a statement representing what the source passage says; (2) a human checks the extraction's fidelity against the anchored passage; (3) the resulting `EVIDENCE` proposition is grounded in the actual source passage, which is the evidential material; (4) accountable human acceptance under DR-077 separately governs its semantic use in each reasoning context; (5) the record retains origin `LLM_PROPOSED` throughout. This sequence concerns only what the source passage says: it does not establish historical authorship of the source or independently verify an attribution of the work to an author, and any proposition concerning who historically authored the work remains separate, with its own attribution provenance and verification basis. Verification and acceptance are separate recorded events; verification is not acceptance for any reasoning context, and neither re-originates nor re-attributes the extraction.
+  (D6) Commentaries, translations and scholarly works are source Works whose passages are source material. A source Interpretation is recorded where the source passage containing the reading is held and anchored, rather than relying solely on a second-hand report. Attribution to an author remains a separate proposition with its own provenance and basis. A second-hand report is an `EVIDENCE` proposition about the reporter's text, attributed to the reporter, and creates no Interpretation for the earlier author's reading unless the source passage containing that reading is held and anchored. Translators' renderings are attributed to the translator and never cited as the original (PR-151).
+  (D7) DEFERRED: the semantic treatment of `SUTRA_TYPE`. No classification, annotation or interpretation architecture is approved, `INTERPRETATION` is not broadened to include classifications, and source-model.md §11f remains provisional (DR-020).
+  (D8) "LLM interpretation" in PR-053, ADR-0009 and source-model.md §2 P7 covers both an LLM-authored reading and an LLM-proposed extraction of an attributed reading; neither is evidence in itself. `LLM_PROPOSED` (§3) is the Interpretation-specific expression of `origin: LLM`. No vocabulary is renamed.
+  (D9) Documentation inconsistency recorded: the product-semantics labels "P6" and "P7" in DR-074 … DR-077 and ADR-0030 … ADR-0033 are distinct from principles P6 and P7 in source-model.md §2; separately, §11f lists `SUTRA_TYPE` under "Grammar-specific relations" while storing it "as an Interpretation". Nothing is renamed or edited by this decision.
+  Detailed rules: ADR-0034.
+- **Distinctions preserved:** source material ≠ evidence proposition ≠ interpretation proposition ≠ Tarka-generated interpretation ≠ accepted reasoning input; source-text observation ≠ historical authorship; verification ≠ acceptance; source, attribution, interpretation and acceptance provenance are kept separate and never merged into one verification result (DR-016, DR-077).
+- **Why:** gives the remaining epistemic kind a defined relationship to the source layer; keeps commentary distinct from root-text meaning (ADR-0003, PR-054); prevents structured records or LLM output from substituting for source text (ADR-0009, PR-053); prevents unverified attribution from being presented as established authorship.
+- **Not decided:** `SUTRA_TYPE` and the kind of classification propositions (D7); kind exclusivity; reasoning-record and relationship representation, including any form for reported attributions; authorship-verification states and processes (not governed); representation of disputed attributions beyond the traditional flag; authority and how it affects evidential weight (DR-049, OPEN); evidence sufficiency, status algorithms, thresholds, propagation, persistence and coexistence (PR-044, PR-093); expert reviewer availability (DR-048, OPEN); commentary availability (DR-047, OPEN); annotation dataset eligibility and the annotation side of ADR-0009 vs ADR-0019 / DR-056 (DR-065, OPEN); unsourced GENERAL model knowledge (P6); OQ-E21; E17; E18; ingestion and segmentation; UI, API, storage; any renaming of labels or vocabularies.
+- **Sources:** product-owner decision (session, 2026-11-28; P7 study, Focused Clarification and Final Attribution Clarification); [ADR-0034](architecture/decisions/0034-interpretation-semantics-attribution-and-llm-origin.md) · **Related:** DR-003, DR-016, DR-017, DR-020, DR-022, DR-047, DR-048, DR-049, DR-056, DR-065, DR-067, DR-070, DR-073 … DR-077, ADR-0003, ADR-0008, ADR-0009, ADR-0019, ADR-0029 … ADR-0033, PR-053, PR-054, PR-071, PR-080, PR-151, [source-model.md](architecture/source-model.md) §2, §3, §4, §6, §8, §11f
+- **Allowed:** distinct treatment of source Interpretation records and `INTERPRETATION`-kind propositions; `EVIDENCE` propositions about what a source passage states; accepted Tarka/LLM interpretations as reasoning inputs for stated contexts · **Not allowed:** treating an Interpretation record, an LLM-authored reading or an accepted interpretation as source evidence; re-originating or re-attributing LLM work on verification or acceptance; treating verification as acceptance for any reasoning context; treating verification of an LLM extraction as establishing authorship; presenting traditional or unverified attribution as established authorship; inferring authorship from an EvidenceAnchor, a source passage or source verification; presenting a commentator's reading as the interpreted text's meaning; recording a source Interpretation solely on the basis of a second-hand report when the source passage containing the reading is not held; broadening `INTERPRETATION` to classifications; reading this decision as resolving any item listed under *Not decided*
+- **Risk if ignored:** commentary or LLM readings presented as source meaning; curated or LLM records substituting for source text; traditional attribution presented as verified authorship; verification mistaken for authorisation to use
+- **Revisit if:** D7 is decided; kind exclusivity, the reasoning-record representation, DR-049 or authorship verification are decided
+- **Reviewer:** product owner · **Review trigger:** D7 (`SUTRA_TYPE`) decision; reasoning-record architecture; DR-049
 
 ---
 
@@ -1045,6 +1075,7 @@ Verified against the entries below (77 entries; every entry appears exactly once
 
 | Date | Change |
 |---|---|
+| 2026-11-28 | DR-078 approved (ADR-0034): Interpretation semantics — source Interpretation entity and `INTERPRETATION` kind distinct; attribution, source-text observation and reading are separate propositions; the anchored passage is the evidential material and the record never substitutes for it; authorship is a separate attribution proposition; LLM-authored readings never evidence; LLM extractions keep `LLM_PROPOSED`, with verification separate from acceptance; `SUTRA_TYPE` deferred; P6/P7 label and §11f heading inconsistencies recorded. Dated notes added to DR-017, DR-073, DR-074, DR-076 and DR-077 (wording unchanged). |
 | 2026-11-28 | DR-077 approved (ADR-0033): LLM authority over reasoning inputs — proposals inactive until required validation and acceptance; mechanical properties validated deterministically; semantic judgments accepted only by an explicit action of an accountable human; acceptance is authorization for use, not proof or status-setting; no LLM-as-judge; origin preserved; verbatim/paraphrase/in-context rules; rights- and privacy-scoped discovery disclosure; premise acceptance context-specific and origin-neutral; GENERAL MVP boundary. Dated notes added to DR-003, DR-074, DR-075 and DR-076 (wording unchanged). |
 | 2026-11-03 | DR-076 approved (ADR-0032): claim-status `UNVERIFIED` = status evaluation not yet completed (origin-neutral; DR-003's LLM rule is an application); `INSUFFICIENT_EVIDENCE` = evaluation outcome; the two are distinct; claim-status `UNVERIFIED` separated from source- and licence-verification `UNVERIFIED` (no rename); "verification rules" in DR-003/PR-032 clarified. Dated notes added to DR-003 and DR-075 (wording unchanged). Lifecycle, thresholds, persistence, propagation, coexistence and OQ-E21 remain open. |
 | 2026-11-03 | DR-075 approved (ADR-0031): `INFERRED` is a claim/conclusion status indicating derivation through reasoning from premises; not confidence, LLM origin, evidence-free or computed from the `INFERENCE` kind; an evidence relationship by itself is not an inference. Status coexistence and dimensionality remain open. Dated notes added to DR-002, DR-003, DR-073 and DR-074 (wording unchanged). |
