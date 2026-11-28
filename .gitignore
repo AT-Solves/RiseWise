@@ -5,3 +5,10 @@ venv/
 .env
 .pytest_cache/
 *.egg-info/
+
+# Node.js / TypeScript (M0, DR-080)
+node_modules/
+.pnpm-store/
+dist/
+coverage/
+*.tsbuildinfo

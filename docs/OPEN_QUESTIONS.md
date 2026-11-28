@@ -19,7 +19,7 @@ Categories: **L** licensing/legal · **V** Vedic/Sanskrit facts and conventions 
 | OQ-L03 | Maximum excerpt length for displaying non-redistributable text. | Product owner + legal | §20.3 |
 | OQ-L04 | Who may set `CURATOR_VERIFIED` / `LEGAL_REVIEWED` on a licence, and what evidence is required? | Product owner | §20.4 |
 | OQ-L05 | Licence for RiseWise's first-party corpus and annotations (e.g. CC BY 4.0 or CC BY-SA 4.0). | Product owner | §18, §20.7 |
-| OQ-L06 | Licence for RiseWise code (pending since the architecture proposal: Apache-2.0 recommended). | Product owner | §20.7a |
+| ~~OQ-L06~~ | **Resolved 2026-11-28** — RiseWise application code is licensed under Apache-2.0 (DR-042). *(Was: "Licence for RiseWise code (pending since the architecture proposal: Apache-2.0 recommended).")* | — | §20.7a |
 | OQ-L07 | GRETIL: confirm collection licence (reported CC BY-NC-SA 4.0 [S]) and per-file headers for each file of interest. | Curator | research |
 | OQ-L08 | Which public-domain printed editions are legally free to transcribe, given possible protection of scholarly/critical editions in some jurisdictions (e.g. German law [K])? | Legal | §18 |
 | OQ-L09 | Confirm public-domain status of the underlying works behind VedaWeb translations (e.g. Griffith 1890 [K]) and the rights status of the Geldner HOS 2003 layer (C-004). | Curator + legal | ex. 01 |

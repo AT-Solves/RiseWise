@@ -38,12 +38,12 @@
 
 ## Status summary
 
-Verified against the entries below (79 entries; every entry appears exactly once in the index).
+Verified against the entries below (80 entries; every entry appears exactly once in the index).
 
 | Status | Count | Entries |
 |---|---|---|
-| APPROVED | 48 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079 |
-| OPEN | 11 | DR-009, DR-010, DR-032, DR-041, DR-042, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
+| APPROVED | 50 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080 |
+| OPEN | 10 | DR-009, DR-010, DR-032, DR-041, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
 | REVIEW_REQUIRED | 14 | DR-030, DR-031, DR-034, DR-035, DR-036, DR-037, DR-038, DR-039, DR-040, DR-044, DR-045, DR-046, DR-050, DR-051 |
 | BLOCKED | 1 | DR-033 |
 | TEMPORARY | 1 | DR-029 |
@@ -51,7 +51,7 @@ Verified against the entries below (79 entries; every entry appears exactly once
 | RESOLVED | 3 | DR-006, DR-058, DR-059 |
 | SUPERSEDED | 0 | — |
 | REJECTED | 0 | — |
-| **Total** | **79** | |
+| **Total** | **80** | |
 
 ## Index
 
@@ -98,7 +98,7 @@ Verified against the entries below (79 entries; every entry appears exactly once
 | DR-039 | Ambuda licence metadata and coverage | LICENSING, DATA | REVIEW_REQUIRED |
 | DR-040 | Tool and dictionary licences (Vidyut, Heritage, Cologne) | LICENSING | REVIEW_REQUIRED |
 | DR-041 | Owner of permission correspondence | OPERATIONAL, LICENSING | OPEN |
-| DR-042 | Code licence | LICENSING, BUSINESS | OPEN |
+| DR-042 | Code licence | LICENSING, BUSINESS | APPROVED |
 | DR-043 | First-party corpus strategy and licence | PRODUCT, DATA, LICENSING | OPEN |
 | DR-044 | Edition rights for public-domain transcription | LEGAL | REVIEW_REQUIRED |
 | DR-045 | Vedic citation conventions not frozen | SCHOLARLY | REVIEW_REQUIRED |
@@ -136,6 +136,7 @@ Verified against the entries below (79 entries; every entry appears exactly once
 | DR-077 | LLM authority over reasoning inputs: propose, validate, accept | PRODUCT, ARCHITECTURE, SECURITY | APPROVED |
 | DR-078 | Interpretation semantics: source Interpretation records, the INTERPRETATION kind, attribution and LLM origin | PRODUCT, ARCHITECTURE | APPROVED |
 | DR-079 | Unsourced propositions and model knowledge: grounding, eligibility and recalled citations | PRODUCT, ARCHITECTURE | APPROVED |
+| DR-080 | M0 development tooling: Node.js 22 LTS, pnpm workspace, Vitest, Biome, GitHub Actions | TECHNICAL, OPERATIONAL | APPROVED |
 
 ---
 
@@ -217,6 +218,7 @@ Verified against the entries below (79 entries; every entry appears exactly once
 - **Risk if ignored:** rework on unapproved foundations
 - **Revisit if:** product owner changes the delivery mode
 - **Reviewer:** product owner · **Review trigger:** each step
+- **Note (2026-11-28):** The product owner authorised milestone M0 (development foundation) as the next step: licence, workspace, TypeScript configuration, Zod dependency, test runner, lint/format and CI only ([DR-042](#dr-042--code-licence), [DR-080](#dr-080--m0-development-tooling-nodejs-22-lts-pnpm-workspace-vitest-biome-github-actions)). M0 adds no domain schemas, database, importers, corpus downloads, Tarka, LLM integration, embeddings, UI, authentication or deployment; each of those still requires its own explicit approval. This entry is otherwise unchanged.
 
 ### DR-008 — Proposed technical defaults
 `TECHNICAL` · **PROPOSED** · 2026-10-26
@@ -228,6 +230,7 @@ Verified against the entries below (79 entries; every entry appears exactly once
 - **Risk if ignored:** schema written in an unapproved stack
 - **Revisit if:** product owner approves or changes them
 - **Reviewer:** product owner · **Review trigger:** before schema design
+- **Note (2026-11-28):** The pnpm workspace (from the monorepo proposal above) is approved for the M0 development foundation by [DR-080](#dr-080--m0-development-tooling-nodejs-22-lts-pnpm-workspace-vitest-biome-github-actions), together with Node.js 22 LTS, Vitest, Biome and GitHub Actions. React + Vite SPA, Fastify, SQLite/Postgres, Ollama, the Fake LLM provider, confidence bands and the Python sidecar remain PROPOSED. This entry is otherwise unchanged.
 
 ### DR-009 — Deployment target and cloud LLM provider
 `PRODUCT` `PRIVACY` `TECHNICAL` · **OPEN** · 2026-10-26
@@ -566,14 +569,16 @@ Verified against the entries below (79 entries; every entry appears exactly once
 - **Reviewer:** product owner · **Review trigger:** now (long lead time)
 
 ### DR-042 — Code licence
-`LICENSING` `BUSINESS` · **OPEN** · 2026-10-26
-- **Question:** Licence for RiseWise code (Apache-2.0 recommended; AGPL-3.0 alternative).
+`LICENSING` `BUSINESS` · **APPROVED** · 2026-11-28
+- **Decision (approved 2026-11-28):** RiseWise application code is licensed under the **Apache License 2.0** (`Apache-2.0`), recorded in the repository `LICENSE` file.
 - **Why:** Needed before code is committed to a public repository.
-- **Sources:** OQ-L06 · **Related:** DR-043
-- **Allowed:** — · **Not allowed:** publishing code under an assumed licence
+- **Not decided:** the licence of RiseWise's first-party corpus, annotations and other non-code content (DR-043, OQ-L05); third-party source texts keep their own licences (DR-025 … DR-027); contributor agreements; per-file headers.
+- **Sources:** product-owner approval (session, 2026-11-28); OQ-L06 · **Related:** DR-043, DR-080
+- **Allowed:** publishing RiseWise application code under Apache-2.0 · **Not allowed:** reading this decision as licensing any corpus, source text, annotation or dataset; relicensing third-party material
 - **Risk if ignored:** unclear reuse terms for contributors and users
-- **Revisit if:** decided
-- **Reviewer:** product owner · **Review trigger:** before first code commit
+- **Revisit if:** commercial, hosting or contribution decisions (DR-010) call for a different code licence
+- **Reviewer:** product owner · **Review trigger:** —
+- **History:** opened 2026-10-26 as OPEN — "Licence for RiseWise code (Apache-2.0 recommended; AGPL-3.0 alternative)." Review trigger was "before first code commit".
 
 ### DR-043 — First-party corpus strategy and licence
 `PRODUCT` `DATA` `LICENSING` · **OPEN** · 2026-10-26
@@ -1098,10 +1103,30 @@ Verified against the entries below (79 entries; every entry appears exactly once
 
 ---
 
+### DR-080 — M0 development tooling: Node.js 22 LTS, pnpm workspace, Vitest, Biome, GitHub Actions
+`TECHNICAL` `OPERATIONAL` · **APPROVED** · 2026-11-28
+- **Decision (approved 2026-11-28):** The M0 development foundation uses:
+  - **Runtime:** Node.js 22 LTS.
+  - **Package manager and layout:** pnpm with a pnpm workspace; exact dependency versions pinned and the lockfile committed.
+  - **Language and validation:** TypeScript with strict compiler settings, and Zod (DR-062).
+  - **Tests:** Vitest.
+  - **Lint and format:** Biome.
+  - **CI:** GitHub Actions on GitHub-hosted runners, installing from the committed lockfile.
+- **Why:** M0 needs a reproducible, local-first toolchain before schema work; DR-008's tooling items were only proposals.
+- **Not decided:** application framework, API server, database, ORM, LLM providers, embeddings, search, authentication, deployment (DR-008, DR-009); any domain schema (Step 2 remains separately authorised).
+- **Sources:** product-owner approval (session, 2026-11-28) · **Related:** DR-007, DR-008, DR-042, DR-062, ADR-0013, ADR-0014
+- **Allowed:** development tooling, toolchain tests and CI checks · **Not allowed:** treating Vite (installed only as Vitest's required peer dependency) or any other DR-008 item as approved for the application; adding cloud or paid services beyond GitHub-hosted CI runners without approval
+- **Risk if ignored:** unreproducible builds; tooling chosen ad hoc
+- **Revisit if:** a tool proves unsuitable or unsupported, or Node.js 22 leaves LTS
+- **Reviewer:** product owner · **Review trigger:** next major tooling upgrade
+
+---
+
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-11-28 | DR-042 approved: RiseWise application code licensed under Apache-2.0 (corpus and content licences remain DR-043). DR-080 added and approved: M0 development tooling (Node.js 22 LTS, pnpm workspace, TypeScript strict, Zod, Vitest, Biome, GitHub Actions on GitHub-hosted runners). Dated notes added to DR-007 (M0 authorised; later steps still need approval) and DR-008 (pnpm workspace approved; remainder PROPOSED). OQ-L06 resolved. |
 | 2026-11-28 | DR-079 approved (ADR-0035): unsourced propositions and model knowledge — grounding classification (directly sourced / derived / unsourced) by bases; reasoning eligibility per operation on the inputs actually relied on (defines "otherwise eligible" in DR-077 P5-10); explicit assumptions visible but not status-affecting (O2 revisit deferred); recalled citations are unsourced discovery leads; no status transitions defined; eligibility follows grounding, not origin; labelled display with disclosure; domain-neutral. Dated notes added to DR-073, DR-074, DR-076, DR-077 and DR-078 (wording unchanged). |
 | 2026-11-28 | DR-078 approved (ADR-0034): Interpretation semantics — source Interpretation entity and `INTERPRETATION` kind distinct; attribution, source-text observation and reading are separate propositions; the anchored passage is the evidential material and the record never substitutes for it; authorship is a separate attribution proposition; LLM-authored readings never evidence; LLM extractions keep `LLM_PROPOSED`, with verification separate from acceptance; `SUTRA_TYPE` deferred; P6/P7 label and §11f heading inconsistencies recorded. Dated notes added to DR-017, DR-073, DR-074, DR-076 and DR-077 (wording unchanged). |
 | 2026-11-28 | DR-077 approved (ADR-0033): LLM authority over reasoning inputs — proposals inactive until required validation and acceptance; mechanical properties validated deterministically; semantic judgments accepted only by an explicit action of an accountable human; acceptance is authorization for use, not proof or status-setting; no LLM-as-judge; origin preserved; verbatim/paraphrase/in-context rules; rights- and privacy-scoped discovery disclosure; premise acceptance context-specific and origin-neutral; GENERAL MVP boundary. Dated notes added to DR-003, DR-074, DR-075 and DR-076 (wording unchanged). |
