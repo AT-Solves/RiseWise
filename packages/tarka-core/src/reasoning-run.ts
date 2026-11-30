@@ -13,6 +13,8 @@ import {
   type CheckResult,
   Conclusion,
   type Disposition,
+  type GroundingBasis,
+  GroundingClassification,
   type InactiveReason,
   type Origin,
   ReasoningRun,
@@ -105,6 +107,7 @@ interface Evaluation {
   stages: Record<TarkaStage, StageContent>;
   dispositions: Disposition[];
   consulted: { record: RecordRef; via: RecordRef }[];
+  groundingClassifications: GroundingClassification[];
   sources: RunSource[];
   rules: RuleRef[];
   limitations: string[];
@@ -305,6 +308,65 @@ function evaluate(
       if (a.propositionId === rel.sourcePropositionId) consult(ref("AnchorReference", a.id), via);
     }
   }
+  // Classification scope (DR-093): the candidate conclusion and every proposition an input references.
+  const classificationScope = new Map<Ulid, RecordRef[]>([[scope.answerPropositionId, []]]);
+  const refersTo = (propositionId: Ulid, by: RecordRef) => {
+    const list = classificationScope.get(propositionId) ?? [];
+    if (!list.some((x) => key(x) === key(by))) list.push(by);
+    classificationScope.set(propositionId, list);
+  };
+  for (const input of inputs.values()) {
+    const r = input.record;
+    const props: Ulid[] =
+      r.type === "ClaimRole"
+        ? [must(deps, "ClaimRole", r.id).propositionId]
+        : r.type === "KindAssignment"
+          ? [must(deps, "KindAssignment", r.id).propositionId]
+          : r.type === "AnchorReference"
+            ? [must(deps, "AnchorReference", r.id).propositionId]
+            : r.type === "EvidenceRelationship"
+              ? (() => {
+                  const e = must(deps, "EvidenceRelationship", r.id);
+                  return [e.sourcePropositionId, e.targetPropositionId];
+                })()
+              : r.type === "Inference"
+                ? (() => {
+                    const i = must(deps, "Inference", r.id);
+                    return [...i.premisePropositionIds, i.derivedPropositionId];
+                  })()
+                : r.type === "Contradiction"
+                  ? [...must(deps, "Contradiction", r.id).propositionIds]
+                  : r.type === "Argument"
+                    ? (() => {
+                        const g = must(deps, "Argument", r.id);
+                        return [
+                          g.targetPropositionId,
+                          ...g.components.filter((c) => c.type === "Proposition").map((c) => c.id),
+                        ];
+                      })()
+                    : r.type === "Counterargument"
+                      ? must(deps, "Counterargument", r.id)
+                          .components.filter((c) => c.type === "Proposition")
+                          .map((c) => c.id)
+                      : [];
+    for (const id of props) refersTo(id, r);
+  }
+  // P6 own grounding of each classified proposition needs its EVIDENCE kinds and anchors: consulted.
+  for (const propositionId of classificationScope.keys()) {
+    const via = ref("Proposition", propositionId);
+    for (const k of deps.store.list("KindAssignment")) {
+      if (
+        k.inquiryId === scope.inquiryId &&
+        k.propositionId === propositionId &&
+        k.kind === "EVIDENCE"
+      ) {
+        consult(ref("KindAssignment", k.id), via);
+      }
+    }
+    for (const a of deps.store.list("AnchorReference")) {
+      if (a.propositionId === propositionId) consult(ref("AnchorReference", a.id), via);
+    }
+  }
   const kinds = [
     ...ofType("KindAssignment"),
     ...[...consulted.values()]
@@ -399,50 +461,41 @@ function evaluate(
   if (anchorResults.size > 0)
     stages.SOURCES.limitations.push(LIMITATIONS.grapheme, LIMITATIONS.gates);
 
-  // Evidence relationships: DR-090 Stage 2 conditions, each reported; never eligible while acceptance is disabled.
-  const eligibleSources = new Set<Ulid>();
-  for (const rel of relationships) {
-    const r = ref("EvidenceRelationship", rel.id);
-    if (excluded(r)) {
-      add("EVIDENCE", inactive(r, "EXCLUDED_BY_WHAT_IF"));
-      continue;
-    }
-    const kindId = activeEvidenceKinds.get(rel.sourcePropositionId);
-    const sourceAnchors = anchors.filter(
-      (a) => a.propositionId === rel.sourcePropositionId && anchorResults.has(a.id),
-    );
+  /**
+   * The governed conditions for a proposition's own grounding as an EVIDENCE proposition in anchored
+   * text (DR-079 P6-1, P6-4; DR-077 P5-7): an accepted EVIDENCE kind in the exact scope; paraphrase
+   * faithfulness for a paraphrase; anchor checks; DR-022 gates. The first condition is always the
+   * EVIDENCE classification.
+   */
+  const ownGroundingConditions = (propositionId: Ulid, subject: string): BasisCondition[] => {
+    const kindId = activeEvidenceKinds.get(propositionId);
+    const own = anchors.filter((a) => a.propositionId === propositionId && anchorResults.has(a.id));
     const conditions: BasisCondition[] = [
       kindId === undefined
         ? {
             condition: "EVIDENCE_CLASSIFICATION",
             outcome: "UNMET",
-            reason:
-              "the source has no accepted EVIDENCE KindAssignment in this inquiry, question version and principal scope",
+            reason: `${subject} has no accepted EVIDENCE KindAssignment in this inquiry, question version and principal scope`,
           }
         : {
             condition: "EVIDENCE_CLASSIFICATION",
             outcome: "MET",
             reason: `accepted EVIDENCE KindAssignment ${kindId}`,
           },
-      {
-        condition: "RELATIONSHIP_ACCEPTANCE",
-        outcome: "UNMET",
-        reason: "EVIDENCE_RELATIONSHIP acceptance is not enabled",
-      },
     ];
-    if (sourceAnchors.some((a) => a.mode === "PARAPHRASE")) {
+    if (own.some((a) => a.mode === "PARAPHRASE")) {
       conditions.push({
         condition: "PARAPHRASE_FAITHFULNESS",
         outcome: "UNMET",
         reason: "PARAPHRASE_FAITHFULNESS acceptance is not enabled",
       });
     }
-    const checks = sourceAnchors.map((a) => anchorResults.get(a.id) as AnchorReferenceCheck);
+    const checks = own.map((a) => anchorResults.get(a.id) as AnchorReferenceCheck);
     if (checks.length === 0) {
       conditions.push({
         condition: "P6_GROUNDING",
         outcome: "NOT_EVALUATED",
-        reason: "the source has no anchor reference; other grounding bases are not evaluated",
+        reason: `${subject} has no anchor reference; other grounding bases are not evaluated`,
       });
     } else if (checks.some((c) => c.anchorValidity === "PENDING")) {
       const pending = [...new Set(checks.flatMap((c) => c.pending))].join(", ");
@@ -455,7 +508,7 @@ function evaluate(
       conditions.push({
         condition: "P6_GROUNDING",
         outcome: "UNMET",
-        reason: "every anchor reference of the source is INVALID",
+        reason: `every anchor reference of ${subject} is INVALID`,
       });
     } else {
       conditions.push({
@@ -464,8 +517,37 @@ function evaluate(
         reason: LIMITATIONS.gates,
       });
     }
+    return conditions;
+  };
+  const relationshipBases = new Map<
+    Ulid,
+    { eligibility: GroundingBasis["eligibility"]; conditions: BasisCondition[] }
+  >();
+
+  // Evidence relationships: DR-090 Stage 2 conditions, each reported; never eligible while acceptance is disabled.
+  const eligibleSources = new Set<Ulid>();
+  for (const rel of relationships) {
+    const r = ref("EvidenceRelationship", rel.id);
+    if (excluded(r)) {
+      add("EVIDENCE", inactive(r, "EXCLUDED_BY_WHAT_IF"));
+      continue;
+    }
+    const [classification, ...grounding] = ownGroundingConditions(
+      rel.sourcePropositionId,
+      "the source",
+    );
+    const conditions: BasisCondition[] = [
+      classification as BasisCondition,
+      {
+        condition: "RELATIONSHIP_ACCEPTANCE",
+        outcome: "UNMET",
+        reason: "EVIDENCE_RELATIONSHIP acceptance is not enabled",
+      },
+      ...grounding,
+    ];
     const eligibility = summariseBasisConditions(conditions);
     if (eligibility === "ELIGIBLE") eligibleSources.add(rel.sourcePropositionId);
+    relationshipBases.set(rel.id, { eligibility, conditions });
     add("EVIDENCE", { ...inactive(r, "ACCEPTANCE_USE_NOT_ENABLED"), eligibility, conditions });
   }
 
@@ -485,13 +567,72 @@ function evaluate(
 
   stages.ASSUMPTIONS.limitations.push(LIMITATIONS.assumptions);
 
-  // Inferences: a derivation basis needs an accepted step and accepted, eligible premises (DR-079 P6-1).
-  for (const inference of inferences) {
-    const r = ref("Inference", inference.id);
-    if (excluded(r)) {
-      add("INFERENCES", inactive(r, "EXCLUDED_BY_WHAT_IF"));
-      continue;
+  // P6-1 grounding classification and inference (derivation-basis) eligibility. Recursion follows
+  // input inferences only; the inference graph is acyclic (ADR-0038 §2.4), so it terminates.
+  const inputInferences = inferences.filter((i) => !excluded(ref("Inference", i.id)));
+  const inputSupports = relationships.filter(
+    (r) => r.polarity === "SUPPORTS" && !excluded(ref("EvidenceRelationship", r.id)),
+  );
+  const inferenceBases = new Map<
+    Ulid,
+    { eligibility: GroundingBasis["eligibility"]; conditions: BasisCondition[] }
+  >();
+  const classifications = new Map<Ulid, GroundingClassification>();
+  const classify = (propositionId: Ulid): GroundingClassification => {
+    const known = classifications.get(propositionId);
+    if (known !== undefined) return known;
+    const directSourceBases: GroundingBasis[] = [];
+    const ownAnchors = anchors.filter(
+      (a) => a.propositionId === propositionId && anchorResults.has(a.id),
+    );
+    if (ownAnchors.length > 0) {
+      const conditions = ownGroundingConditions(propositionId, "the proposition");
+      directSourceBases.push({
+        basisType: "OWN_ANCHORED_GROUNDING",
+        record: ref("Proposition", propositionId),
+        anchorReferenceIds: ownAnchors.map((a) => a.id),
+        eligibility: summariseBasisConditions(conditions),
+        conditions,
+      });
     }
+    for (const rel of inputSupports.filter((r) => r.targetPropositionId === propositionId)) {
+      const basis = relationshipBases.get(rel.id);
+      if (basis !== undefined) {
+        directSourceBases.push({
+          basisType: "EVIDENCE_RELATIONSHIP",
+          record: ref("EvidenceRelationship", rel.id),
+          ...basis,
+        });
+      }
+    }
+    const derivationBases: GroundingBasis[] = inputInferences
+      .filter((i) => i.derivedPropositionId === propositionId)
+      .map((i) => ({
+        basisType: "INFERENCE" as const,
+        record: ref("Inference", i.id),
+        ...inferenceBasis(i.id),
+      }));
+    const direct = directSourceBases.some((b) => b.eligibility === "ELIGIBLE");
+    const derived = derivationBases.some((b) => b.eligibility === "ELIGIBLE");
+    const result = GroundingClassification.parse({
+      propositionId,
+      referencedBy: classificationScope.get(propositionId) ?? [],
+      candidateConclusion: propositionId === scope.answerPropositionId,
+      classification: direct ? "DIRECTLY_SOURCED" : derived ? "DERIVED" : "UNSOURCED",
+      eligibleBasisKinds: [
+        ...(direct ? ["DIRECT_SOURCE"] : []),
+        ...(derived ? ["DERIVATION"] : []),
+      ],
+      directSourceBases,
+      derivationBases,
+    });
+    classifications.set(propositionId, result);
+    return result;
+  };
+  const inferenceBasis = (inferenceId: Ulid) => {
+    const known = inferenceBases.get(inferenceId);
+    if (known !== undefined) return known;
+    const inference = must(deps, "Inference", inferenceId);
     const conditions: BasisCondition[] = [
       {
         condition: "STEP_ACCEPTANCE",
@@ -504,10 +645,50 @@ function evaluate(
         reason: "PREMISE acceptance is not enabled",
       },
     ];
+    for (const premiseId of new Set(inference.premisePropositionIds)) {
+      const premise = classify(premiseId);
+      const bases = [...premise.directSourceBases, ...premise.derivationBases];
+      conditions.push(
+        premise.classification !== "UNSOURCED"
+          ? {
+              condition: "PREMISE_GROUNDING",
+              outcome: "MET",
+              reason: `premise ${premiseId} is ${premise.classification}`,
+            }
+          : bases.some((b) => b.eligibility === "NOT_CURRENTLY_ELIGIBLE")
+            ? {
+                condition: "PREMISE_GROUNDING",
+                outcome: "PENDING",
+                reason: `premise ${premiseId} has a basis pending a check`,
+              }
+            : bases.some((b) => b.eligibility === "NOT_EVALUATED")
+              ? {
+                  condition: "PREMISE_GROUNDING",
+                  outcome: "NOT_EVALUATED",
+                  reason: `premise ${premiseId} has a basis not evaluated`,
+                }
+              : {
+                  condition: "PREMISE_GROUNDING",
+                  outcome: "UNMET",
+                  reason: `premise ${premiseId} is UNSOURCED`,
+                },
+      );
+    }
+    const result = { eligibility: summariseBasisConditions(conditions), conditions };
+    inferenceBases.set(inferenceId, result);
+    return result;
+  };
+  for (const propositionId of classificationScope.keys()) classify(propositionId);
+
+  for (const inference of inferences) {
+    const r = ref("Inference", inference.id);
+    if (excluded(r)) {
+      add("INFERENCES", inactive(r, "EXCLUDED_BY_WHAT_IF"));
+      continue;
+    }
     add("INFERENCES", {
       ...inactive(r, "ACCEPTANCE_USE_NOT_ENABLED"),
-      eligibility: summariseBasisConditions(conditions),
-      conditions,
+      ...inferenceBasis(inference.id),
     });
   }
 
@@ -589,6 +770,7 @@ function evaluate(
     stages,
     dispositions,
     consulted: [...consulted.values()],
+    groundingClassifications: [...classificationScope.keys()].map((id) => classify(id)),
     sources: runSources,
     rules: [...rules.values()],
     limitations,
@@ -650,6 +832,7 @@ function writeRun(
     rules: evaluation.rules,
     selectedInputs,
     consultedRecords: evaluation.consulted,
+    groundingClassifications: evaluation.groundingClassifications,
     activeInputs: active.map((d) => d.record),
     acceptancesReliedOn,
     excludedInputs: notActive.map((d) => ({ record: d.record, reason: d.inactiveReason })),

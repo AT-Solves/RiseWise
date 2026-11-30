@@ -133,6 +133,7 @@ const VALID_RECORDS = {
     selectedInputs: [],
     consultedRecords: [],
     activeInputs: [],
+    groundingClassifications: [],
     acceptancesReliedOn: [],
     excludedInputs: [],
     sources: [],

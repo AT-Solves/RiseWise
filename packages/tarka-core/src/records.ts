@@ -498,6 +498,7 @@ export const BasisCondition = z.strictObject({
     "P6_GROUNDING",
     "STEP_ACCEPTANCE",
     "PREMISE_ACCEPTANCE",
+    "PREMISE_GROUNDING",
   ]),
   outcome: z.enum(["MET", "UNMET", "PENDING", "NOT_EVALUATED"]),
   reason: NonEmptyString,
@@ -634,6 +635,64 @@ export const UncertaintyAssessment = z.strictObject({
 });
 export type UncertaintyAssessment = z.infer<typeof UncertaintyAssessment>;
 
+const BasisEligibility = z.enum([
+  "ELIGIBLE",
+  "NOT_ELIGIBLE",
+  "NOT_CURRENTLY_ELIGIBLE",
+  "NOT_EVALUATED",
+]);
+
+/**
+ * One basis considered for a proposition's grounding (DR-079 P6-1; DR-093).
+ * OWN_ANCHORED_GROUNDING: the proposition's own grounding as an `EVIDENCE`
+ * proposition in anchored text (`record` is the Proposition). EVIDENCE_RELATIONSHIP:
+ * an incoming SUPPORTS relationship in the run's inputs. INFERENCE: an input
+ * Inference deriving the proposition. Each basis keeps its own conditions.
+ */
+export const GroundingBasis = z.strictObject({
+  basisType: z.enum(["OWN_ANCHORED_GROUNDING", "EVIDENCE_RELATIONSHIP", "INFERENCE"]),
+  record: RecordRef,
+  /** AnchorReferences examined for an own-grounding basis. */
+  anchorReferenceIds: z.array(Ulid).optional(),
+  eligibility: BasisEligibility,
+  conditions: z.array(BasisCondition).min(1),
+});
+export type GroundingBasis = z.infer<typeof GroundingBasis>;
+
+/**
+ * The P6-1 grounding classification of one proposition in a run (DR-079;
+ * DR-093). `eligibleBasisKinds` keeps both P6-1 labels (a proposition may be
+ * both directly sourced and derived); `classification` presents one value,
+ * DIRECTLY_SOURCED taking precedence. Both are derived from eligible bases
+ * only, never from the existence of records. Classification is not
+ * eligibility of any operation, not status, not truth and not sufficiency.
+ */
+export const GroundingClassification = z
+  .strictObject({
+    propositionId: Ulid,
+    /** The run inputs that reference this proposition (the classification scope). */
+    referencedBy: z.array(RecordRef),
+    candidateConclusion: z.boolean(),
+    classification: z.enum(["DIRECTLY_SOURCED", "DERIVED", "UNSOURCED"]),
+    eligibleBasisKinds: z.array(z.enum(["DIRECT_SOURCE", "DERIVATION"])),
+    directSourceBases: z.array(GroundingBasis),
+    derivationBases: z.array(GroundingBasis),
+  })
+  .refine(
+    (g) => {
+      const direct = g.directSourceBases.some((b) => b.eligibility === "ELIGIBLE");
+      const derived = g.derivationBases.some((b) => b.eligibility === "ELIGIBLE");
+      const kinds = [...(direct ? ["DIRECT_SOURCE"] : []), ...(derived ? ["DERIVATION"] : [])];
+      const expected = direct ? "DIRECTLY_SOURCED" : derived ? "DERIVED" : "UNSOURCED";
+      return (
+        JSON.stringify(kinds) === JSON.stringify(g.eligibleBasisKinds) &&
+        g.classification === expected
+      );
+    },
+    { message: "classification must follow from eligible bases only (DR-079 P6-1)" },
+  );
+export type GroundingClassification = z.infer<typeof GroundingClassification>;
+
 /**
  * Source references examined by a run (ADR-0039 §2.1): snapshot identifier,
  * each referenced passage with its governed `contentHash` (ADR-0027), anchor
@@ -728,6 +787,8 @@ export const ReasoningRun = z.strictObject({
   consultedRecords: z.array(z.strictObject({ record: RecordRef, via: RecordRef })),
   /** Active SELECTED or DEPENDENCY inputs. */
   activeInputs: z.array(RecordRef),
+  /** P6-1 grounding classification of every proposition referenced by an input, and of the candidate. */
+  groundingClassifications: z.array(GroundingClassification),
   acceptancesReliedOn: z.array(Ulid),
   excludedInputs: z.array(z.strictObject({ record: RecordRef, reason: InactiveReason })),
   sources: z.array(RunSource),

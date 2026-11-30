@@ -31,6 +31,7 @@ import {
   executeChallengeRun,
   executeReasoningRun,
   executeWhatIfRun,
+  GroundingClassification,
   getRun,
   type ReasoningRun,
   type RecordRef,
@@ -706,6 +707,7 @@ describe("input dispositions", () => {
     ).toEqual([
       ["STEP_ACCEPTANCE", "UNMET"],
       ["PREMISE_ACCEPTANCE", "UNMET"],
+      ["PREMISE_GROUNDING", "UNMET"],
     ]);
     expect(disposition(s.deps, run, "Contradiction", s.contradiction.id)).toMatchObject({
       inactiveReason: "ACCEPTANCE_USE_NOT_ENABLED",
@@ -1248,7 +1250,7 @@ describe("explicit input selection", () => {
 });
 
 describe("consulted records are only those the governed rules require", () => {
-  it("consults only EVIDENCE kinds and anchors of the relationship's source", () => {
+  it("consults only the EVIDENCE kinds and anchors that the governed rules require", () => {
     const s = scenario();
     const factOnSource = assignKind(s.deps, {
       propositionId: s.S.id,
@@ -1256,7 +1258,15 @@ describe("consulted records are only those the governed rules require", () => {
       kind: "FACT",
       origin: USER,
     });
-    const otherAnchor = createAnchorReference(s.deps, s.sources, {
+    // D is referenced by no selected input, so its anchor is never read.
+    const unrelatedAnchor = createAnchorReference(s.deps, s.sources, {
+      propositionId: s.D.id,
+      anchor,
+      mode: "VERBATIM",
+      origin: USER,
+    });
+    // C is the relationship's target, so its own grounding is classified: its anchor is consulted via C.
+    const targetAnchor = createAnchorReference(s.deps, s.sources, {
       propositionId: s.C.id,
       anchor,
       mode: "VERBATIM",
@@ -1265,9 +1275,13 @@ describe("consulted records are only those the governed rules require", () => {
     const run = s.run(s.v2.id, { inputs: [{ type: "EvidenceRelationship", id: s.rel.id }] });
     const ds = dispositions(s.deps, run);
     expect(ds.has(`KindAssignment:${factOnSource.id}`)).toBe(false);
-    expect(ds.has(`AnchorReference:${otherAnchor.id}`)).toBe(false);
+    expect(ds.has(`AnchorReference:${unrelatedAnchor.id}`)).toBe(false);
+    expect(disposition(s.deps, run, "AnchorReference", targetAnchor.id)).toMatchObject({
+      selection: "CONSULTED",
+      via: { type: "Proposition", id: s.C.id },
+    });
     expect(run.consultedRecords.map((c) => c.record.id).sort()).toEqual(
-      [s.kS.id, s.anchorRef.id].sort(),
+      [s.kS.id, s.anchorRef.id, targetAnchor.id].sort(),
     );
   });
 
@@ -1311,5 +1325,281 @@ describe("candidate conclusion", () => {
     expect(Conclusion.safeParse({ ...c, propositionSelection: "DERIVED_BY_RUN" }).success).toBe(
       false,
     );
+  });
+});
+
+// --- P6 grounding classification (DR-079 P6-1; DR-093) ------------------------------
+
+describe("P6 grounding classification", () => {
+  const classificationOf = (run: ReasoningRun, propositionId: Ulid) => {
+    const g = run.groundingClassifications.find((c) => c.propositionId === propositionId);
+    if (g === undefined) throw new Error(`no classification for ${propositionId}`);
+    return g;
+  };
+  const outcomes = (b: { conditions: { condition: string; outcome: string }[] }) =>
+    Object.fromEntries(b.conditions.map((c) => [c.condition, c.outcome]));
+
+  it("classifies the candidate conclusion UNSOURCED while its only direct-source basis is not eligible", () => {
+    const s = scenario();
+    const g = classificationOf(s.run(), s.C.id);
+    expect(g).toMatchObject({
+      candidateConclusion: true,
+      classification: "UNSOURCED",
+      eligibleBasisKinds: [],
+    });
+    expect(g.directSourceBases).toEqual([
+      expect.objectContaining({
+        basisType: "EVIDENCE_RELATIONSHIP",
+        record: { type: "EvidenceRelationship", id: s.rel.id },
+        eligibility: "NOT_ELIGIBLE",
+      }),
+    ]);
+    expect(outcomes(g.directSourceBases[0] as never)).toEqual({
+      EVIDENCE_CLASSIFICATION: "MET",
+      RELATIONSHIP_ACCEPTANCE: "UNMET",
+      P6_GROUNDING: "PENDING",
+    });
+  });
+
+  it("reports an anchored EVIDENCE proposition's own grounding as pending, never eligible", () => {
+    const s = scenario();
+    const g = classificationOf(s.run(), s.S.id);
+    expect(g.classification).toBe("UNSOURCED");
+    expect(g.directSourceBases).toEqual([
+      expect.objectContaining({
+        basisType: "OWN_ANCHORED_GROUNDING",
+        record: { type: "Proposition", id: s.S.id },
+        anchorReferenceIds: [s.anchorRef.id],
+        eligibility: "NOT_CURRENTLY_ELIGIBLE",
+      }),
+    ]);
+    expect(outcomes(g.directSourceBases[0] as never)).toEqual({
+      EVIDENCE_CLASSIFICATION: "MET",
+      P6_GROUNDING: "PENDING",
+    });
+    expect(
+      g.directSourceBases[0]?.conditions.find((c) => c.condition === "P6_GROUNDING")?.reason,
+    ).toMatch(/GRAPHEME_BOUNDARIES/);
+  });
+
+  it("reports a derivation basis as not eligible, naming unmet acceptance and premise grounding", () => {
+    const s = scenario();
+    const g = classificationOf(s.run(), s.C.id);
+    expect(g.derivationBases).toEqual([
+      expect.objectContaining({
+        basisType: "INFERENCE",
+        record: { type: "Inference", id: s.inf.id },
+        eligibility: "NOT_ELIGIBLE",
+      }),
+    ]);
+    expect(outcomes(g.derivationBases[0] as never)).toEqual({
+      STEP_ACCEPTANCE: "UNMET",
+      PREMISE_ACCEPTANCE: "UNMET",
+      PREMISE_GROUNDING: "UNMET",
+    });
+    expect(classificationOf(s.run(), s.P.id)).toMatchObject({
+      classification: "UNSOURCED",
+      directSourceBases: [],
+      derivationBases: [],
+    });
+  });
+
+  it("counts only SUPPORTS relationships targeting the proposition as direct-source bases", () => {
+    const s = scenario();
+    const contra = createEvidenceRelationship(s.deps, {
+      sourcePropositionId: s.S.id,
+      targetPropositionId: s.C.id,
+      polarity: "CONTRADICTS",
+      origin: USER,
+    });
+    const run = s.run(s.v2.id, {
+      inputs: [...s.inputs, { type: "EvidenceRelationship", id: contra.id }],
+    });
+    expect(classificationOf(run, s.C.id).directSourceBases.map((b) => b.record.id)).toEqual([
+      s.rel.id,
+    ]);
+    expect(classificationOf(run, s.S.id).directSourceBases.map((b) => b.basisType)).toEqual([
+      "OWN_ANCHORED_GROUNDING",
+    ]);
+  });
+
+  it("reports premise grounding as PENDING when the premise's only basis awaits a check", () => {
+    const s = scenario();
+    const fromS = createInference(s.deps, {
+      premisePropositionIds: [s.S.id],
+      derivedPropositionId: s.D.id,
+      method: "m",
+      origin: USER,
+    });
+    const run = s.run(s.v2.id, { inputs: [...s.inputs, { type: "Inference", id: fromS.id }] });
+    const basis = classificationOf(run, s.D.id).derivationBases[0];
+    expect(basis?.conditions.find((c) => c.condition === "PREMISE_GROUNDING")?.outcome).toBe(
+      "PENDING",
+    );
+    expect(basis?.eligibility).toBe("NOT_ELIGIBLE");
+    expect(disposition(s.deps, run, "Inference", fromS.id).conditions).toEqual(basis?.conditions);
+  });
+
+  it("treats withdrawn, rejected or absent acceptance of the EVIDENCE kind as unmet", () => {
+    const s = scenario();
+    withdrawAcceptance(s.deps, { acceptanceId: s.acceptS.id, principal: USER });
+    const withdrawn = classificationOf(s.run(), s.S.id).directSourceBases[0];
+    expect(withdrawn?.conditions[0]).toMatchObject({
+      condition: "EVIDENCE_CLASSIFICATION",
+      outcome: "UNMET",
+    });
+    reject(s.deps, s.scopeOf(s.kS.id));
+    expect(classificationOf(s.run(), s.S.id).directSourceBases[0]?.conditions[0]?.outcome).toBe(
+      "UNMET",
+    );
+    expect(
+      classificationOf(s.run(s.v1.id), s.S.id).directSourceBases[0]?.conditions[0]?.outcome,
+    ).toBe("UNMET");
+  });
+
+  it("reports own grounding as UNMET when every anchor is invalid", () => {
+    const s = scenario();
+    const wrong = createProposition(s.deps, {
+      workspaceId: WS_A,
+      text: "Not the anchored text.",
+      origin: USER,
+    });
+    const bad = createAnchorReference(s.deps, s.sources, {
+      propositionId: wrong.id,
+      anchor,
+      mode: "VERBATIM",
+      origin: USER,
+    });
+    const run = s.run(s.v2.id, { inputs: [{ type: "AnchorReference", id: bad.id }] });
+    const basis = classificationOf(run, wrong.id).directSourceBases[0];
+    expect(basis?.conditions.find((c) => c.condition === "P6_GROUNDING")?.outcome).toBe("UNMET");
+    expect(basis?.eligibility).toBe("NOT_ELIGIBLE");
+  });
+
+  it("does not count an EVIDENCE kind accepted in another inquiry", () => {
+    const s = scenario();
+    const other = createInquiry(s.deps, { workspaceId: WS_A, objective: "Other", origin: USER });
+    const oq = addQuestion(s.deps, { inquiryId: other.id, text: "Other?", origin: USER });
+    const k = assignKind(s.deps, {
+      propositionId: s.P.id,
+      inquiryId: other.id,
+      kind: "EVIDENCE",
+      origin: USER,
+    });
+    accept(s.deps, {
+      inquiryId: other.id,
+      questionId: oq.question.id,
+      questionVersionId: oq.version.id,
+      use: "KIND_ASSIGNMENT",
+      target: { type: "KindAssignment", id: k.id },
+      principal: USER,
+    });
+    createAnchorReference(s.deps, s.sources, {
+      propositionId: s.P.id,
+      anchor,
+      mode: "VERBATIM",
+      origin: USER,
+    });
+    const g = classificationOf(s.run(), s.P.id);
+    expect(g.directSourceBases[0]?.conditions[0]?.outcome).toBe("UNMET");
+    expect(JSON.stringify(s.run())).not.toContain(k.id);
+  });
+
+  it("classifies exactly the candidate and the propositions referenced by inputs and dependencies, nothing else", () => {
+    const s = scenario();
+    createProposition(s.deps, { workspaceId: WS_A, text: "Unreferenced.", origin: USER });
+    const run = s.run(s.v2.id, { inputs: [{ type: "Counterargument", id: s.counter.id }] });
+    expect(run.groundingClassifications.map((g) => g.propositionId).sort()).toEqual(
+      [s.C.id, s.S.id, s.P.id, s.D.id].sort(),
+    );
+    expect(classificationOf(run, s.D.id).referencedBy).toEqual([
+      { type: "Counterargument", id: s.counter.id },
+    ]);
+    expect(classificationOf(run, s.S.id).referencedBy).toEqual([
+      { type: "EvidenceRelationship", id: s.rel.id },
+    ]);
+    const empty = s.run(s.v2.id, { inputs: [] });
+    expect(empty.groundingClassifications).toEqual([
+      {
+        propositionId: s.C.id,
+        referencedBy: [],
+        candidateConclusion: true,
+        classification: "UNSOURCED",
+        eligibleBasisKinds: [],
+        directSourceBases: [],
+        derivationBases: [],
+      },
+    ]);
+  });
+
+  it("keeps grounding classification separate from status, and from the disabled acceptance uses", () => {
+    const s = scenario();
+    const run = s.run();
+    expect(conclusionOf(s.deps, WS_A, run.id).status).toBe("UNVERIFIED");
+    for (const g of run.groundingClassifications) {
+      expect(g.classification).toBe("UNSOURCED");
+      expect(Object.keys(g)).not.toContain("status");
+    }
+    expectViolation(
+      () =>
+        accept(s.deps, {
+          inquiryId: s.inquiry.id,
+          questionId: s.question.id,
+          questionVersionId: s.v2.id,
+          use: "EVIDENCE_RELATIONSHIP",
+          target: { type: "EvidenceRelationship", id: s.rel.id },
+          principal: USER,
+        }),
+      "USE_NOT_ENABLED",
+    );
+  });
+});
+
+describe("GroundingClassification rule (DR-079 P6-1)", () => {
+  const basis = (basisType: "EVIDENCE_RELATIONSHIP" | "INFERENCE", eligibility: string) => ({
+    basisType,
+    record: { type: basisType === "INFERENCE" ? "Inference" : "EvidenceRelationship", id: ulid(5) },
+    eligibility,
+    conditions: [
+      {
+        condition: "P6_GROUNDING",
+        outcome: eligibility === "ELIGIBLE" ? "MET" : "UNMET",
+        reason: "r",
+      },
+    ],
+  });
+  const make = (direct: string[], derived: string[], classification: string, kinds: string[]) => ({
+    propositionId: ulid(1),
+    referencedBy: [],
+    candidateConclusion: false,
+    classification,
+    eligibleBasisKinds: kinds,
+    directSourceBases: direct.map((e) => basis("EVIDENCE_RELATIONSHIP", e)),
+    derivationBases: derived.map((e) => basis("INFERENCE", e)),
+  });
+  const ok = (v: unknown) => GroundingClassification.safeParse(v).success;
+
+  it("is DIRECTLY_SOURCED only with an eligible direct-source basis, DERIVED only with an eligible derivation basis", () => {
+    expect(ok(make(["ELIGIBLE"], [], "DIRECTLY_SOURCED", ["DIRECT_SOURCE"]))).toBe(true);
+    expect(ok(make([], ["ELIGIBLE"], "DERIVED", ["DERIVATION"]))).toBe(true);
+    expect(ok(make([], [], "UNSOURCED", []))).toBe(true);
+  });
+
+  it("keeps both P6-1 labels when both basis types are eligible, presenting DIRECTLY_SOURCED", () => {
+    expect(
+      ok(make(["ELIGIBLE"], ["ELIGIBLE"], "DIRECTLY_SOURCED", ["DIRECT_SOURCE", "DERIVATION"])),
+    ).toBe(true);
+    expect(ok(make(["ELIGIBLE"], ["ELIGIBLE"], "DERIVED", ["DIRECT_SOURCE", "DERIVATION"]))).toBe(
+      false,
+    );
+    expect(ok(make(["ELIGIBLE"], ["ELIGIBLE"], "DIRECTLY_SOURCED", ["DIRECT_SOURCE"]))).toBe(false);
+  });
+
+  it("never classifies from pending, unmet or unevaluated bases, or from the mere existence of bases", () => {
+    for (const e of ["NOT_CURRENTLY_ELIGIBLE", "NOT_ELIGIBLE", "NOT_EVALUATED"]) {
+      expect(ok(make([e], [], "DIRECTLY_SOURCED", ["DIRECT_SOURCE"])), e).toBe(false);
+      expect(ok(make([], [e], "DERIVED", ["DERIVATION"])), e).toBe(false);
+      expect(ok(make([e], [e], "UNSOURCED", [])), e).toBe(true);
+    }
   });
 });
