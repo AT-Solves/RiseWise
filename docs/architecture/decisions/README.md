@@ -49,3 +49,4 @@ ADR-0001 … 0011 were accepted with the RiseWise Knowledge Source Model v0.1 ([
 | [0041](0041-evidence-relationship-recording-and-inquiry-specific-use.md) | EvidenceRelationship: structural recording and inquiry-specific reasoning use (refines 0038) | Accepted |
 | [0042](0042-contradiction-recording-basis-and-endpoints.md) | Contradiction: inactive recording before acceptance, basis and endpoints (refines 0038; clarifies 0033) | Accepted |
 | [0043](0043-argument-and-counterargument-recording.md) | Argument and Counterargument: recording as durable groupings (refines 0038) | Accepted |
+| [0044](0044-reasoning-run-implementation-interpretations-and-p6-classification.md) | Reasoning runs: implementation interpretations and P6 grounding classification (clarifies 0039) | Accepted |

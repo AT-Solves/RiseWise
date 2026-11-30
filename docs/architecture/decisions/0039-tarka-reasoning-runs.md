@@ -1,6 +1,6 @@
 # ADR-0039: Tarka reasoning runs — ReasoningRun, StageRecord, Conclusion, uncertainty, what-if and challenge runs, interim status
 
-- **Status:** Accepted (2026-11-30)
+- **Status:** Accepted (2026-11-30) · **Clarified by** ADR-0044 (2026-11-30): implementation interpretations (input selection, consulted records, candidate conclusion, principal, what-if, ChallengeRun, kinds stage) and P6 grounding-classification semantics
 - **Decision Register:** DR-088
 - **Product owner decision:** M4A dispositions T8, T9 (StageRecord and the two uncertainty concepts), T11, T12, T13 and A6 (deferred), approved for recording (2026-11-30)
 - **Reference study:** [`../tarka-reasoning-architecture.md`](../tarka-reasoning-architecture.md) §6, §11, §12

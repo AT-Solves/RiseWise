@@ -38,11 +38,11 @@
 
 ## Status summary
 
-Verified against the entries below (92 entries; every entry appears exactly once in the index).
+Verified against the entries below (93 entries; every entry appears exactly once in the index).
 
 | Status | Count | Entries |
 |---|---|---|
-| APPROVED | 62 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089, DR-090, DR-091, DR-092 |
+| APPROVED | 63 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089, DR-090, DR-091, DR-092, DR-093 |
 | OPEN | 10 | DR-009, DR-010, DR-032, DR-041, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
 | REVIEW_REQUIRED | 14 | DR-030, DR-031, DR-034, DR-035, DR-036, DR-037, DR-038, DR-039, DR-040, DR-044, DR-045, DR-046, DR-050, DR-051 |
 | BLOCKED | 1 | DR-033 |
@@ -51,7 +51,7 @@ Verified against the entries below (92 entries; every entry appears exactly once
 | RESOLVED | 3 | DR-006, DR-058, DR-059 |
 | SUPERSEDED | 0 | — |
 | REJECTED | 0 | — |
-| **Total** | **92** | |
+| **Total** | **93** | |
 
 ## Index
 
@@ -149,6 +149,7 @@ Verified against the entries below (92 entries; every entry appears exactly once
 | DR-090 | EvidenceRelationship: structural recording and inquiry-specific reasoning use | PRODUCT, ARCHITECTURE | APPROVED |
 | DR-091 | Contradiction: inactive recording before acceptance, basis and endpoints | PRODUCT, ARCHITECTURE | APPROVED |
 | DR-092 | Argument and Counterargument: recording as durable groupings | PRODUCT, ARCHITECTURE | APPROVED |
+| DR-093 | Reasoning runs: implementation interpretations and P6 grounding classification | PRODUCT, ARCHITECTURE | APPROVED |
 
 ---
 
@@ -1278,6 +1279,7 @@ Verified against the entries below (92 entries; every entry appears exactly once
 - **Revisit if:** status rules or PR-074 outcome rules are decided
 - **Reviewer:** product owner · **Review trigger:** status-rule decision; M4B run implementation
 
+- **Note (2026-11-30):** Implementation interpretations of this decision are recorded by [DR-093](#dr-093--reasoning-runs-implementation-interpretations-and-p6-grounding-classification) (ADR-0044): explicit input selection with consulted records kept separate; candidate conclusion; unauthenticated single-user principal; exclusion-only what-if; ChallengeRun as a `CHALLENGE` mode; kinds in the Claims stage; and P6-1 grounding-classification semantics. This entry is otherwise unchanged.
 ---
 
 ### DR-089 — Claim target layer for evidence gate G4: TargetLayerAssignment
@@ -1332,10 +1334,24 @@ Verified against the entries below (92 entries; every entry appears exactly once
 
 ---
 
+### DR-093 — Reasoning runs: implementation interpretations and P6 grounding classification
+`PRODUCT` `ARCHITECTURE` · **APPROVED** · 2026-11-30
+- **Decision (approved 2026-11-30; M4B.4 implementation interpretations):** (1) A run's inputs are the principal's explicit selection and the records it explicitly references (Argument components; Counterargument target and components, recursively); selectable types are ClaimRole, KindAssignment, Definition, AnchorReference, EvidenceRelationship, Inference, Contradiction, Argument and Counterargument, in the inquiry's workspace, inquiry-scoped ones in the exact inquiry; no relevance is inferred. (2) Records read only because a governed rule requires them (an `EVIDENCE` KindAssignment in the inquiry; the AnchorReferences of a proposition whose grounding is evaluated) are CONSULTED, recorded separately, and never active or status-affecting inputs. (3) The Conclusion's proposition is a principal-supplied candidate, not derived or verified by the run, and remains `UNVERIFIED`. (4) The single-user MVP principal is caller-supplied and unauthenticated in the domain layer until PR-192 is decided. (5) What-if runs support exclusions only. (6) A ChallengeRun is a `ReasoningRun` with a `CHALLENGE` mode recording the exact challenged run and Conclusion. (7) Kind assignments are reported in the Claims stage. (8) P6-1 grounding classification is recorded for the candidate conclusion and every proposition referenced by an input, with every basis considered: the proposition's own anchored grounding as an `EVIDENCE` proposition, incoming `SUPPORTS` relationships among the inputs, and input Inferences deriving it; each basis keeps its governed conditions and is eligible only when all are met; pending, unmet and not-evaluated conditions are never counted as eligible; an AnchorReference never supports a different proposition. Both P6-1 labels are kept (`eligibleBasisKinds`); the presented classification is DIRECTLY_SOURCED, else DERIVED, else UNSOURCED, from eligible bases only. Classification, eligibility, status, truth and sufficiency stay separate. Detail: [ADR-0044](architecture/decisions/0044-reasoning-run-implementation-interpretations-and-p6-classification.md).
+- **Why:** ADR-0039 left input choice, conclusion identification, ChallengeRun representation, kind placement and the computation of DR-088's P6 classification to implementation.
+- **Not decided:** additional acceptance uses; DR-022 gate and G4 evaluation; status rules (PR-044, PR-093); what-if modifications beyond exclusions; authentication and membership (PR-192); EvidenceRelationship target ClaimRole; persistence and concurrency.
+- **Sources:** product-owner approval (session, 2026-11-30; M4B.4 follow-up reviews) · **Related:** DR-024, DR-077, DR-079, DR-085 … DR-092, ADR-0033, ADR-0035 … ADR-0044, PR-192
+- **Allowed:** runs over explicitly selected inputs, with consulted records recorded separately and P6-1 classification from eligible bases · **Not allowed:** inferring relevance or scanning the workspace for inputs; activating or relying on consulted records; presenting the candidate as derived or verified; classifying from pending, unmet or unevaluated bases or from the existence of records; treating an anchor as supporting another proposition; collapsing classification, eligibility, status, truth or sufficiency; reading this decision as changing DR-079 or ADR-0039
+- **Risk if ignored:** silently widened inputs; classifications manufactured from records rather than eligible bases
+- **Revisit if:** further acceptance uses, DR-022 gate or G4 evaluation, status rules or authentication are decided
+- **Reviewer:** product owner · **Review trigger:** M4B.4 finalisation; any acceptance-use enablement
+
+---
+
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-11-30 | DR-093 added and approved with ADR-0044: M4B.4 implementation interpretations — explicit input selection, consulted records separate, candidate conclusion, unauthenticated single-user principal, exclusion-only what-if, ChallengeRun as a `CHALLENGE` mode, kinds in the Claims stage — and P6-1 grounding-classification semantics. Dated note added to DR-088 (wording unchanged); ADR-0039 status line cross-referenced. |
 | 2026-11-30 | DR-092 added and approved with ADR-0043: Argument and Counterargument recorded as durable groupings — origin as author; EvidenceRelationship / Inference / Proposition components, at least one, order and repeats preserved; Counterargument targets Argument / Inference / EvidenceRelationship (premise acceptance and Conclusion deferred); no semantic validation, revision field or descriptive text; PR-073 limitation recorded. Dated note added to DR-087 (wording unchanged); ADR-0038 status line cross-referenced. |
 | 2026-11-30 | DR-091 added and approved with ADR-0042: Contradiction recorded as an inactive proposal before `CONTRADICTION` acceptance (ADR-0033 "Required to record" / "Acceptance before recording" read as recording an active contradiction); required exact-text basis; distinct endpoints in one workspace, kept in supplied order; duplicates not rejected. Dated notes added to DR-077 and DR-087 (wording unchanged); ADR-0033 and ADR-0038 status lines cross-referenced. |
 | 2026-11-30 | DR-090 added and approved with ADR-0041: EvidenceRelationship structural recording (no `EVIDENCE` KindAssignment required; inactive) and inquiry-specific reasoning use (`EVIDENCE` classification, DR-077 acceptance and DR-079 eligibility per operation). Dated note added to DR-087 (wording unchanged); ADR-0038 status line cross-referenced. OQ-E13, OQ-E18, OQ-E19 unchanged. |
