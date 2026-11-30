@@ -7,6 +7,7 @@ import {
   AnchorReference,
   Argument,
   ClaimRole,
+  Conclusion as ConclusionSchema,
   Contradiction,
   Counterargument,
   Definition,
@@ -19,7 +20,11 @@ import {
   Proposition,
   Question,
   QuestionVersion,
+  RECORD_TYPES,
+  ReasoningRun,
+  StageRecord,
   TarkaRecord,
+  UncertaintyAssessment,
 } from "../src/index.js";
 import { LLM, USER, ulid, WS_A } from "./helpers.js";
 
@@ -113,6 +118,63 @@ const VALID_RECORDS = {
     attackTarget: { type: "Argument", id: ulid(2) },
     components: [{ type: "Inference", id: ulid(3) }],
   },
+  ReasoningRun: {
+    id: ulid(1),
+    createdAt: at,
+    type: "ReasoningRun",
+    workspaceId: WS_A,
+    inquiryId: ulid(2),
+    questionId: ulid(3),
+    questionVersionId: ulid(4),
+    principal: USER,
+    mode: { kind: "STANDARD" },
+    pipeline: { id: "tarka.reasoning-run", version: "1" },
+    rules: [],
+    activeInputs: [],
+    acceptancesReliedOn: [],
+    excludedInputs: [],
+    sources: [],
+    outputs: {
+      stageRecordIds: Array.from({ length: 13 }, (_, i) => ulid(100 + i)),
+      conclusionId: ulid(5),
+      uncertaintyAssessmentIds: [],
+    },
+    limitations: [],
+  },
+  StageRecord: {
+    id: ulid(1),
+    createdAt: at,
+    type: "StageRecord",
+    runId: ulid(2),
+    stage: "QUESTION",
+    stageVersion: "1",
+    sequence: 1,
+    consumed: [],
+    produced: [],
+    dispositions: [],
+    checks: [],
+    limitations: [],
+  },
+  Conclusion: {
+    id: ulid(1),
+    createdAt: at,
+    type: "Conclusion",
+    runId: ulid(2),
+    propositionId: ulid(3),
+    status: "UNVERIFIED",
+    statusReason: "r",
+    limitations: [],
+  },
+  UncertaintyAssessment: {
+    id: ulid(1),
+    createdAt: at,
+    type: "UncertaintyAssessment",
+    runId: ulid(2),
+    target: { type: "Conclusion", id: ulid(3) },
+    statement: "s",
+    openRecords: [],
+    rule: { id: "r", version: "1" },
+  },
 } as const;
 
 const SCHEMAS = {
@@ -130,6 +192,10 @@ const SCHEMAS = {
   Contradiction,
   Argument,
   Counterargument,
+  ReasoningRun,
+  StageRecord,
+  Conclusion: ConclusionSchema,
+  UncertaintyAssessment,
 } as const;
 
 describe("record schemas", () => {
@@ -166,6 +232,12 @@ describe("record schemas", () => {
     expect(
       Proposition.safeParse({ ...p, text: `bad ${String.fromCharCode(0xd800)}` }).success,
     ).toBe(false);
+  });
+
+  it("lists every record type in RECORD_TYPES, and nothing else", () => {
+    expect([...RECORD_TYPES].sort()).toEqual(
+      TarkaRecord.options.map((o) => o.shape.type.value).sort(),
+    );
   });
 
   it("covers every record type in the TarkaRecord union", () => {

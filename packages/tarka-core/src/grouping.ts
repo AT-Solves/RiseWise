@@ -8,6 +8,7 @@ import {
   type Origin,
 } from "./records.js";
 import { type TarkaDeps, TarkaRuleViolation } from "./store.js";
+import { workspaceOf } from "./workspace.js";
 
 /*
  * M4B.3.5 Argument and Counterargument (DR-087 / ADR-0038 §2.6; DR-092 /
@@ -15,28 +16,6 @@ import { type TarkaDeps, TarkaRuleViolation } from "./store.js";
  * with its declared type and all belong to one workspace (DR-024). It reads
  * no kind, role or acceptance, evaluates no reasoning, and accepts nothing.
  */
-
-type Referenced = GroupingComponent | AttackTarget;
-
-/** The workspace of a referenced record; it must exist with the declared type. */
-function workspaceOf(deps: TarkaDeps, ref: Referenced): Ulid {
-  switch (ref.type) {
-    case "Proposition":
-      return must(deps, "Proposition", ref.id).workspaceId;
-    case "EvidenceRelationship":
-      return must(
-        deps,
-        "Proposition",
-        must(deps, "EvidenceRelationship", ref.id).sourcePropositionId,
-      ).workspaceId;
-    case "Inference":
-      return must(deps, "Proposition", must(deps, "Inference", ref.id).derivedPropositionId)
-        .workspaceId;
-    case "Argument":
-      return must(deps, "Proposition", must(deps, "Argument", ref.id).targetPropositionId)
-        .workspaceId;
-  }
-}
 
 function checkComponents(
   deps: TarkaDeps,

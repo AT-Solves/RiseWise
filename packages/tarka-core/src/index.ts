@@ -7,5 +7,6 @@ export * from "./evidence-relationship.js";
 export * from "./grouping.js";
 export * from "./inference.js";
 export * from "./operations.js";
+export * from "./reasoning-run.js";
 export * from "./records.js";
 export * from "./store.js";

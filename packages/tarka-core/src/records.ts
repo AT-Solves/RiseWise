@@ -3,6 +3,7 @@ import {
   EvidenceAnchor,
   isWellFormedText,
   NonEmptyString,
+  Sha256Hex,
   Timestamp,
   Ulid,
 } from "@risewise/core";
@@ -412,6 +413,305 @@ export const Counterargument = z.strictObject({
 });
 export type Counterargument = z.infer<typeof Counterargument>;
 
+// ---------------------------------------------------------------------------
+// M4B.4 reasoning runs (DR-088 / ADR-0039)
+// ---------------------------------------------------------------------------
+
+/** Every Tarka record type, for typed references between records. */
+export const RECORD_TYPES = [
+  "Inquiry",
+  "Question",
+  "QuestionVersion",
+  "Proposition",
+  "ClaimRole",
+  "KindAssignment",
+  "Definition",
+  "Acceptance",
+  "AnchorReference",
+  "EvidenceRelationship",
+  "Inference",
+  "Contradiction",
+  "Argument",
+  "Counterargument",
+  "ReasoningRun",
+  "StageRecord",
+  "Conclusion",
+  "UncertaintyAssessment",
+] as const;
+
+/** A typed reference to one record by its governed identifier. */
+export const RecordRef = z.strictObject({ type: z.enum(RECORD_TYPES), id: Ulid });
+export type RecordRef = z.infer<typeof RecordRef>;
+
+/** The DR-002 / PR-040 stage sequence, in order. No other stage exists. */
+export const TARKA_STAGES = [
+  "QUESTION",
+  "CLAIMS",
+  "DEFINITIONS",
+  "EVIDENCE",
+  "SOURCES",
+  "ARGUMENTS",
+  "COUNTERARGUMENTS",
+  "ASSUMPTIONS",
+  "INFERENCES",
+  "CONTRADICTIONS",
+  "UNCERTAINTY",
+  "CONCLUSION",
+  "PROVENANCE",
+] as const;
+export const TarkaStage = z.enum(TARKA_STAGES);
+export type TarkaStage = z.infer<typeof TarkaStage>;
+
+/** Rule or pipeline identity and version (ADR-0033 §9.2, §9.7). */
+export const RuleRef = z.strictObject({ id: NonEmptyString, version: NonEmptyString });
+export type RuleRef = z.infer<typeof RuleRef>;
+
+/**
+ * Why an input is not active in a run. ACCEPTANCE_USE_NOT_ENABLED: the
+ * governed use exists but cannot yet be recorded; NOT_ACCEPTED / REJECTED /
+ * WITHDRAWN: the latest event in the exact scope (ADR-0037 §2.3);
+ * ACCEPTANCE_DEFERRED / ACCEPTANCE_OPEN: no acceptance policy is governed;
+ * EXCLUDED_BY_WHAT_IF: excluded by the run's what-if manifest.
+ */
+export const InactiveReason = z.enum([
+  "ACCEPTANCE_USE_NOT_ENABLED",
+  "NOT_ACCEPTED",
+  "REJECTED",
+  "WITHDRAWN",
+  "ACCEPTANCE_DEFERRED",
+  "ACCEPTANCE_OPEN",
+  "EXCLUDED_BY_WHAT_IF",
+]);
+export type InactiveReason = z.infer<typeof InactiveReason>;
+
+/**
+ * One governed condition for using a record as a reasoning basis (DR-079 P6;
+ * DR-090 §2.2). MET and UNMET are established; PENDING means a required check
+ * cannot run yet (ADR-0038 §2.7); NOT_EVALUATED means the rule to evaluate it
+ * is not implemented.
+ */
+export const BasisCondition = z.strictObject({
+  condition: z.enum([
+    "EVIDENCE_CLASSIFICATION",
+    "RELATIONSHIP_ACCEPTANCE",
+    "PARAPHRASE_FAITHFULNESS",
+    "P6_GROUNDING",
+    "STEP_ACCEPTANCE",
+    "PREMISE_ACCEPTANCE",
+  ]),
+  outcome: z.enum(["MET", "UNMET", "PENDING", "NOT_EVALUATED"]),
+  reason: NonEmptyString,
+});
+export type BasisCondition = z.infer<typeof BasisCondition>;
+
+/**
+ * How a run treated one input. Activation (acceptance), eligibility (P6, per
+ * operation) and status are separate outputs (study §13 step 3). The only
+ * status a run can produce is UNVERIFIED (ADR-0039 §2.6).
+ */
+export const Disposition = z
+  .strictObject({
+    record: RecordRef,
+    activation: z.enum(["ACTIVE", "INACTIVE", "NOT_APPLICABLE"]),
+    inactiveReason: InactiveReason.optional(),
+    /** The latest acceptance event in the exact scope, when one exists. */
+    acceptanceId: Ulid.optional(),
+    eligibility: z
+      .enum(["ELIGIBLE", "NOT_ELIGIBLE", "NOT_CURRENTLY_ELIGIBLE", "NOT_EVALUATED"])
+      .optional(),
+    conditions: z.array(BasisCondition).optional(),
+    status: z.literal("UNVERIFIED").optional(),
+  })
+  .refine((d) => (d.activation === "INACTIVE") === (d.inactiveReason !== undefined), {
+    message: "an inactive input needs a reason, and only an inactive input has one",
+  });
+export type Disposition = z.infer<typeof Disposition>;
+
+/**
+ * One check executed in a run, with rule identity and version where a rule
+ * exists (ADR-0033 §9.2). PENDING (a required check cannot run yet, e.g.
+ * OQ-E13), NOT_EVALUATED (no rule) and FAIL are never reported as PASS.
+ */
+export const CheckResult = z.strictObject({
+  target: RecordRef,
+  concern: NonEmptyString,
+  rule: RuleRef.optional(),
+  outcome: z.enum(["PASS", "FAIL", "PENDING", "NOT_EVALUATED", "NOT_APPLICABLE"]),
+  reason: NonEmptyString.optional(),
+});
+export type CheckResult = z.infer<typeof CheckResult>;
+
+/** A durable output of one pipeline stage of one run (ADR-0039 §2.2). Immutable. */
+export const StageRecord = z
+  .strictObject({
+    type: z.literal("StageRecord"),
+    id: Ulid,
+    runId: Ulid,
+    stage: TarkaStage,
+    stageVersion: NonEmptyString,
+    /** 1-based position of the stage in the DR-002 sequence. */
+    sequence: z.int().min(1).max(TARKA_STAGES.length),
+    consumed: z.array(RecordRef),
+    produced: z.array(RecordRef),
+    dispositions: z.array(Disposition),
+    checks: z.array(CheckResult),
+    limitations: z.array(NonEmptyString),
+    createdAt: Timestamp,
+  })
+  .refine((s) => TARKA_STAGES[s.sequence - 1] === s.stage, {
+    message: "a stage's sequence must match its position in the DR-002 sequence",
+    path: ["sequence"],
+  });
+export type StageRecord = z.infer<typeof StageRecord>;
+
+/**
+ * A run output for the proposition that answers the question (ADR-0039
+ * §2.2). Its status is always UNVERIFIED in this increment: no status
+ * algorithm is governed (ADR-0039 §2.6; DR-076). It asserts nothing true,
+ * supported or sufficient; wording and "Why?" are derived views.
+ */
+export const Conclusion = z.strictObject({
+  type: z.literal("Conclusion"),
+  id: Ulid,
+  runId: Ulid,
+  propositionId: Ulid,
+  status: z.literal("UNVERIFIED"),
+  statusReason: NonEmptyString,
+  limitations: z.array(NonEmptyString),
+  createdAt: Timestamp,
+});
+export type Conclusion = z.infer<typeof Conclusion>;
+
+/**
+ * A run-produced statement of what remains open about one target (ADR-0039
+ * §2.3, concept B). Distinct from an asserted `UNCERTAINTY`-kind Proposition
+ * (concept A). It reports facts about the run and asserts nothing about the
+ * world. No score, confidence, band, threshold or reason taxonomy (A6 deferred).
+ */
+export const UncertaintyAssessment = z.strictObject({
+  type: z.literal("UncertaintyAssessment"),
+  id: Ulid,
+  runId: Ulid,
+  target: z.strictObject({
+    type: z.enum([
+      "ClaimRole",
+      "Inference",
+      "EvidenceRelationship",
+      "Argument",
+      "Counterargument",
+      "Conclusion",
+    ]),
+    id: Ulid,
+  }),
+  statement: NonEmptyString,
+  openRecords: z.array(RecordRef),
+  rule: RuleRef,
+  createdAt: Timestamp,
+});
+export type UncertaintyAssessment = z.infer<typeof UncertaintyAssessment>;
+
+/**
+ * Source references examined by a run (ADR-0039 §2.1): snapshot identifier,
+ * each referenced passage with its governed `contentHash` (ADR-0027), anchor
+ * `quotedTextHash`es, and the acquisition's file SHA-256 values (ADR-0004).
+ * A missing acquisition is recorded as missing, never substituted.
+ */
+export const RunSource = z.strictObject({
+  snapshotId: Ulid,
+  available: z.boolean(),
+  passages: z.array(z.strictObject({ passageId: Ulid, contentHash: Sha256Hex })),
+  quotedTextHashes: z.array(Sha256Hex),
+  acquisition: z
+    .strictObject({
+      acquisitionId: Ulid,
+      files: z.array(z.strictObject({ path: NonEmptyString, sha256: Sha256Hex })).optional(),
+    })
+    .optional(),
+  /** Whether an active input relies on this source; examined sources need not be relied on. */
+  reliedOn: z.boolean(),
+});
+export type RunSource = z.infer<typeof RunSource>;
+
+const DispositionSummary = z.strictObject({
+  activation: z.enum(["ACTIVE", "INACTIVE", "NOT_APPLICABLE"]),
+  inactiveReason: InactiveReason.optional(),
+  eligibility: z
+    .enum(["ELIGIBLE", "NOT_ELIGIBLE", "NOT_CURRENTLY_ELIGIBLE", "NOT_EVALUATED"])
+    .optional(),
+});
+
+/** A difference between the challenged run and the challenge run (ADR-0039 §2.5). */
+export const RunDifference = z.strictObject({
+  record: RecordRef,
+  change: z.enum(["ADDED", "REMOVED", "CHANGED"]),
+  before: DispositionSummary.optional(),
+  after: DispositionSummary.optional(),
+});
+export type RunDifference = z.infer<typeof RunDifference>;
+
+/**
+ * How a run relates to other runs. STANDARD; WHAT_IF (ADR-0039 §2.4): a new
+ * run with an explicit exclusion manifest against a base run, which is never
+ * modified; CHALLENGE (ADR-0039 §2.5): a new evaluation against an exact
+ * Conclusion, reporting differences only, with no outcome.
+ */
+export const RunMode = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("STANDARD") }),
+  z.strictObject({
+    kind: z.literal("WHAT_IF"),
+    baseRunId: Ulid,
+    exclusions: z.array(RecordRef).min(1),
+  }),
+  z.strictObject({
+    kind: z.literal("CHALLENGE"),
+    challengedRunId: Ulid,
+    challengedConclusionId: Ulid,
+    challengeInputs: z.array(RecordRef),
+    /** Discovery searches disclosed separately (DR-077 P5-8, Safeguard C). */
+    searches: z.strictObject({
+      counterEvidence: z.literal("NOT_PERFORMED"),
+      contradiction: z.literal("NOT_PERFORMED"),
+    }),
+    differences: z.array(RunDifference),
+    conclusionStatus: z.strictObject({
+      before: z.literal("UNVERIFIED"),
+      after: z.literal("UNVERIFIED"),
+    }),
+  }),
+]);
+export type RunMode = z.infer<typeof RunMode>;
+
+/**
+ * An immutable reasoning run over one inquiry and an exact Question version
+ * (ADR-0039 §2.1). The manifest holds governed identifiers and hashes only;
+ * no canonical serialisation or run hash is defined.
+ */
+export const ReasoningRun = z.strictObject({
+  type: z.literal("ReasoningRun"),
+  id: Ulid,
+  workspaceId: Ulid,
+  inquiryId: Ulid,
+  questionId: Ulid,
+  questionVersionId: Ulid,
+  /** The accountable human whose acceptances the run evaluates (ADR-0037 §2.5). */
+  principal: AcceptancePrincipal,
+  mode: RunMode,
+  pipeline: RuleRef,
+  rules: z.array(RuleRef),
+  activeInputs: z.array(RecordRef),
+  acceptancesReliedOn: z.array(Ulid),
+  excludedInputs: z.array(z.strictObject({ record: RecordRef, reason: InactiveReason })),
+  sources: z.array(RunSource),
+  outputs: z.strictObject({
+    stageRecordIds: z.array(Ulid).length(TARKA_STAGES.length),
+    conclusionId: Ulid,
+    uncertaintyAssessmentIds: z.array(Ulid),
+  }),
+  limitations: z.array(NonEmptyString),
+  createdAt: Timestamp,
+});
+export type ReasoningRun = z.infer<typeof ReasoningRun>;
+
 export const TarkaRecord = z.discriminatedUnion("type", [
   Inquiry,
   Question,
@@ -427,6 +727,10 @@ export const TarkaRecord = z.discriminatedUnion("type", [
   Contradiction,
   Argument,
   Counterargument,
+  ReasoningRun,
+  StageRecord,
+  Conclusion,
+  UncertaintyAssessment,
 ]);
 export type TarkaRecord = z.infer<typeof TarkaRecord>;
 export type RecordType = TarkaRecord["type"];
