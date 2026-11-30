@@ -38,11 +38,11 @@
 
 ## Status summary
 
-Verified against the entries below (84 entries; every entry appears exactly once in the index).
+Verified against the entries below (89 entries; every entry appears exactly once in the index).
 
 | Status | Count | Entries |
 |---|---|---|
-| APPROVED | 54 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084 |
+| APPROVED | 59 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089 |
 | OPEN | 10 | DR-009, DR-010, DR-032, DR-041, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
 | REVIEW_REQUIRED | 14 | DR-030, DR-031, DR-034, DR-035, DR-036, DR-037, DR-038, DR-039, DR-040, DR-044, DR-045, DR-046, DR-050, DR-051 |
 | BLOCKED | 1 | DR-033 |
@@ -51,7 +51,7 @@ Verified against the entries below (84 entries; every entry appears exactly once
 | RESOLVED | 3 | DR-006, DR-058, DR-059 |
 | SUPERSEDED | 0 | — |
 | REJECTED | 0 | — |
-| **Total** | **84** | |
+| **Total** | **89** | |
 
 ## Index
 
@@ -141,6 +141,11 @@ Verified against the entries below (84 entries; every entry appears exactly once
 | DR-082 | M2 PDF ingestion: scope, pdfjs-dist, operator-list extraction, PdfExtraction record, Node.js 22.13 | TECHNICAL, DATA, SECURITY | APPROVED |
 | DR-083 | M3 passages from PDF text, physical page provenance, `pdf.page@1` segmentation, run concatenation, exact search | PRODUCT, ARCHITECTURE, DATA | APPROVED |
 | DR-084 | M3 clarifications: blank pages, invisible OCR text, collation disclosure, combining-sequence disclosure | PRODUCT, DATA | APPROVED |
+| DR-085 | Tarka reasoning records: Inquiry, Question, Proposition, claim role, KindAssignment and Definition | PRODUCT, ARCHITECTURE | APPROVED |
+| DR-086 | Tarka acceptance: structured scope, seven uses and the ACCEPT / REJECT / WITHDRAW lifecycle | PRODUCT, ARCHITECTURE, SECURITY | APPROVED |
+| DR-087 | Tarka reasoning relationships: AnchorReference, EvidenceRelationship, Inference, Contradiction, Argument and Counterargument | PRODUCT, ARCHITECTURE, DATA | APPROVED |
+| DR-088 | Tarka reasoning runs: ReasoningRun, StageRecord, Conclusion, uncertainty, what-if and challenge runs, interim status | PRODUCT, ARCHITECTURE, DATA | APPROVED |
+| DR-089 | Claim target layer for evidence gate G4: TargetLayerAssignment | ARCHITECTURE, DATA | APPROVED |
 
 ---
 
@@ -224,6 +229,7 @@ Verified against the entries below (84 entries; every entry appears exactly once
 - **Reviewer:** product owner · **Review trigger:** each step
 - **Note (2026-11-28):** The product owner authorised milestone M0 (development foundation) as the next step: licence, workspace, TypeScript configuration, Zod dependency, test runner, lint/format and CI only ([DR-042](#dr-042--code-licence), [DR-080](#dr-080--m0-development-tooling-nodejs-22-lts-pnpm-workspace-vitest-biome-github-actions)). M0 adds no domain schemas, database, importers, corpus downloads, Tarka, LLM integration, embeddings, UI, authentication or deployment; each of those still requires its own explicit approval. This entry is otherwise unchanged.
 - **Note (2026-11-28):** The product owner authorised milestone M1 (Source and Evidence Kernel): TypeScript + Zod domain models and validation rules for approved source-layer contracts (ADR-0001 … ADR-0028), limited to components whose semantics are already decided. Open items remain blocked: grapheme segmentation (OQ-E13), SourceSnapshot hash serialisation (ADR-0028 §6), composite EvidenceAnchor hash (OQ-E18), rights mapping per use context (OQ-L01, OQ-L15), the evidence-relationship representation and reasoning records. M1 adds no PDF ingestion, segmentation, database, Tarka, LLM integration, status computation, UI, API, authentication or deployment. This entry is otherwise unchanged.
+- **Note (2026-11-30):** The product owner approved the M4A Tarka reasoning architecture, recorded as DR-085 … DR-089 (ADR-0036 … ADR-0040). M4A is architecture only: implementing it (M4B), activating direct-source evidence and any status rules each require separate authorisation. This entry is otherwise unchanged.
 
 ### DR-008 — Proposed technical defaults
 `TECHNICAL` · **PROPOSED** · 2026-10-26
@@ -997,6 +1003,7 @@ Verified against the entries below (84 entries; every entry appears exactly once
 - **Note (2026-11-28):** The LLM boundary listed above as not decided (locating passages, proposing EvidenceAnchors, `EVIDENCE` propositions, evidence relationships and polarity, human confirmation) is now addressed by [DR-077](#dr-077--llm-authority-over-reasoning-inputs-propose-validate-accept): such proposals are inactive until deterministic validation and, for semantic judgments, accountable human acceptance; polarity acceptance must be explicit. The evidence-relationship representation and all other items listed under *Not decided* remain not decided. This entry is otherwise unchanged.
 - **Note (2026-11-28):** The P7 item listed above as not decided is now addressed by DR-078; the evidence-relationship representation remains not decided.
 - **Note (2026-11-28):** The treatment of unsourced GENERAL model knowledge, listed above as not decided, is now addressed by DR-079; this entry's definition of `EVIDENCE` is unchanged.
+- **Note (2026-11-30):** The evidence-relationship representation listed above as not decided (GAP-1) is now addressed by DR-087 (ADR-0038): one `EvidenceRelationship` with polarity `SUPPORTS` or `CONTRADICTS`, and `AnchorReference` for grounding in anchored text. This entry's definition of `EVIDENCE` is unchanged.
 
 ---
 
@@ -1018,6 +1025,7 @@ Verified against the entries below (84 entries; every entry appears exactly once
 - **Reviewer:** product owner · **Review trigger:** decision on status coexistence and dimensionality; definition of claim statuses (PR-044, PR-093)
 - **Note (2026-11-03):** The P4 item kept open above is now addressed by [DR-076](#dr-076--unverified-means-status-evaluation-not-completed-insufficient_evidence-is-an-evaluation-outcome): the meanings of `UNVERIFIED` and `INSUFFICIENT_EVIDENCE` are defined, and claim-status `UNVERIFIED` is distinguished from source- and licence-verification `UNVERIFIED` (no token renamed). Coexistence of `INFERRED` with `UNVERIFIED` or `INSUFFICIENT_EVIDENCE`, and every other item kept open above, remain open. This entry is otherwise unchanged.
 - **Note (2026-11-28):** Per [DR-077](#dr-077--llm-authority-over-reasoning-inputs-propose-validate-accept), an LLM may propose inferences and premises; they are inactive until accepted by an accountable human (natural-language steps), only accepted premises are active, and `INFERRED` remains set only by status rules, never by an LLM proposal. Whether formal inference steps need human acceptance remains open. This entry is otherwise unchanged.
+- **Note (2026-11-30):** The inference representation is now addressed by DR-087 (ADR-0038): `Inference` is the canonical structured representation of explicit derivation relationships, with acyclic dependencies. The meaning of `INFERRED`, its computation and status coexistence are unchanged and remain as stated above.
 
 ---
 
@@ -1059,6 +1067,7 @@ Verified against the entries below (84 entries; every entry appears exactly once
 - **Reviewer:** product owner · **Review trigger:** GAP-1b status rules; reasoning-record definition; PR-174 / PR-193 decisions; multi-user workflows
 - **Note (2026-11-28):** The verified-LLM-interpretation question deferred to P7 (ADR-0033 §8) is addressed by DR-078 (5A); the annotation side of ADR-0009 vs ADR-0019 / DR-056 remains with DR-065.
 - **Note (2026-11-28):** P6, listed above as not decided, is now addressed by DR-079, which defines "otherwise eligible" in P5-10 for unsourced propositions; P5-10 is unchanged.
+- **Note (2026-11-30):** From the items listed as not decided in ADR-0033 §15, "Claim vs Statement" is now addressed by DR-085 (ADR-0036), and the acceptance schema and the identification of the reasoning context by DR-086 (ADR-0037). P5-1 … P5-11 and Safeguards A–C are unchanged; the other items remain not decided.
 
 ---
 
@@ -1105,6 +1114,7 @@ Verified against the entries below (84 entries; every entry appears exactly once
 - **Risk if ignored:** model knowledge or fabricated citations laundered into reasoning; legitimate derivation or assumptions wrongly excluded
 - **Revisit if:** status rules are decided (O2 revisit); provider or tool-use decisions change the risk profile
 - **Reviewer:** product owner · **Review trigger:** PR-044 / PR-093 status rules; DR-009
+- **Note (2026-11-30):** DR-087 (ADR-0038) makes `Inference` the canonical structured representation of explicit derivation relationships; P6 is unchanged and remains broader than that entity. DR-088 (ADR-0039) computes grounding classification and eligibility in reasoning runs; they are never assigned.
 
 ---
 
@@ -1211,10 +1221,76 @@ Verified against the entries below (84 entries; every entry appears exactly once
 
 ---
 
+### DR-085 — Tarka reasoning records: Inquiry, Question, Proposition, claim role, KindAssignment and Definition
+`PRODUCT` `ARCHITECTURE` · **APPROVED** · 2026-11-30
+- **Decision (approved 2026-11-30; M4A dispositions T1, T6, T10, A1, A3, A5 and the Question/Inquiry correction):** Every statement Tarka reasons about is an immutable, workspace-scoped `Proposition`; *claim* is a contextual role within an Inquiry; source-layer records stay separate. Identity, epistemic kind (`KindAssignment`, with origin, context and acceptance history; no exclusivity), inquiry role and acceptance for a use are distinct. A materially revised proposition receives a new identity referencing its predecessor; nothing transfers and nothing is deleted. `CLAIM` is the only role with an approved basis; premise and assumption are acceptance uses (DR-086). `Definition` is scoped and traceable, not universally authoritative. A genuinely new research objective creates a new Inquiry; related follow-up questions may share an Inquiry; a materially revised question receives a new Question version; Inquiry identity, Question identity and Question version are distinct. Detail: [ADR-0036](architecture/decisions/0036-tarka-reasoning-records.md).
+- **Why:** Tarka needs durable, auditable records; ADR-0033 §15 left Claim vs Statement open.
+- **Not decided:** kind exclusivity; PR-083; Definition acceptance (OPEN); `DefinitionApplication` (DEFERRED); role vocabulary beyond `CLAIM` (DEFERRED); question materiality (OPEN); storage, API and UI.
+- **Sources:** product-owner approval (session, 2026-11-30; M4A study revisions 1–6) · **Related:** DR-002, DR-003, DR-073 … DR-079, DR-086 … DR-089, ADR-0017, ADR-0029 … ADR-0035, PR-032, PR-040, PR-080, PR-091
+- **Allowed:** reasoning records as described · **Not allowed:** separate Statement/Claim or EvidenceItem entities; carrying acceptances or relationships to a revised proposition; treating a kind as a verdict or a definition as universally authoritative; automatic materiality decisions
+- **Risk if ignored:** silent reuse of authorizations; unauditable reasoning inputs
+- **Revisit if:** kind exclusivity, role vocabulary, Definition acceptance or materiality is decided
+- **Reviewer:** product owner · **Review trigger:** M4B implementation of reasoning records
+
+---
+
+### DR-086 — Tarka acceptance: structured scope, seven uses and the ACCEPT / REJECT / WITHDRAW lifecycle
+`PRODUCT` `ARCHITECTURE` `SECURITY` · **APPROVED** · 2026-11-30
+- **Decision (approved 2026-11-30; M4A dispositions T2, T7 and the pre-recording Question-scope refinement):** Every `Acceptance` records inquiry; Question identity and version (part of the scope whenever the intended use depends on that question; recording the Question version is mandatory); exact target record; use; optional specific operation; accountable human principal; decision; provenance. Free text never defines scope. Uses: `PREMISE`, `ASSUMPTION`, `EVIDENCE_RELATIONSHIP`, `INFERENCE`, `CONTRADICTION`, `KIND_ASSIGNMENT`, `PARAPHRASE_FAITHFULNESS` (the human review required by P5-7(c)). Uses are not kinds, statuses or roles; accepting a premise is not accepting an inference that uses it; no acceptance establishes truth, support or evidential sufficiency; there is no status field. Events `ACCEPT`, `REJECT`, `WITHDRAW` are append-only; for one identical scope the most recent event determines the current state, and a withdrawn acceptance never revives from an older `ACCEPT`. An acceptance is reused only for an identical scope; an Inquiry-scoped acceptance may be reused across related questions only when the authorized use is genuinely identical; material changes may require reassessment through new events. MVP: a single accountable human principal. Detail: [ADR-0037](architecture/decisions/0037-tarka-acceptance-scope-uses-and-lifecycle.md).
+- **Why:** DR-077 requires scoped, itemised, append-only human acceptance; ADR-0033 §15 left the schema and the reasoning-context identification open.
+- **Not decided:** cross-reviewer reuse and multi-reviewer workflows (OPEN); acceptance uses for Definitions, Arguments, Counterarguments and target-layer assignments (OPEN); formal inference steps (OPEN); materiality rules (OPEN); authentication (PR-192).
+- **Sources:** product-owner approval (session, 2026-11-30) · **Related:** DR-003, DR-022, DR-023, DR-024, DR-076, DR-077, DR-079, DR-085, DR-087 … DR-089, ADR-0033, ADR-0035, ADR-0036, PR-041, PR-191, PR-192
+- **Allowed:** acceptance as described · **Not allowed:** automated or model acceptance; acceptance naming or setting a status; reuse across non-identical scopes; editing or deleting events
+- **Risk if ignored:** status laundering through unscoped or blanket acceptance
+- **Revisit if:** multi-reviewer workflows, authentication or materiality rules are decided
+- **Reviewer:** product owner · **Review trigger:** M4B acceptance implementation
+
+---
+
+### DR-087 — Tarka reasoning relationships: AnchorReference, EvidenceRelationship, Inference, Contradiction, Argument and Counterargument
+`PRODUCT` `ARCHITECTURE` `DATA` · **APPROVED** · 2026-11-30
+- **Decision (approved 2026-11-30; M4A dispositions T3, T4, T5, T9 (Argument and Counterargument), A2 option (a) and A4):** A descriptive relationship taxonomy (R1–R12) that adds no eligibility or status rule; P6 (DR-079) is applied, not narrowed. `AnchorReference` links a Proposition to an EvidenceAnchor (`VERBATIM` / `PARAPHRASE`); structural, identity, passage-boundary, hash, grapheme-boundary, verbatim-fidelity, paraphrase-faithfulness, contextual-use acceptance, P6 classification and P6 eligibility are separate concerns, and full validity requires every applicable check. `EvidenceRelationship` has polarity `SUPPORTS` or `CONTRADICTS` only. `Inference` is the canonical structured representation of explicit derivation relationships; inference dependencies are acyclic; P6 itself remains broader than the entity. `Contradiction` preserves endpoints, provenance and basis and never changes status automatically. Argument and Counterargument are durable structured groupings that reference existing records without their own inference logic; composite acceptance never authorizes components; a Counterargument may be recorded as an inactive proposal; their acceptance policy is DEFERRED. OQ-E13 is resolved before EvidenceAnchors requiring grapheme-boundary validation can be fully validated and activated; pending checks leave a basis not currently eligible, not permanently ineligible. Detail: [ADR-0038](architecture/decisions/0038-tarka-reasoning-relationships.md).
+- **Why:** completes the evidence-relationship representation (GAP-1) and the inference representation without changing DR-074, DR-075, DR-078 or DR-079.
+- **Not decided:** whether an unreviewed paraphrase counts as a P6 direct-source basis (OPEN); trivial contradiction detection; independence calculus; formal inference acceptance; Argument / Counterargument acceptance (DEFERRED); whether arguments as units affect status; OQ-E13, OQ-E18, OQ-E19; polarity values beyond `SUPPORTS` / `CONTRADICTS`.
+- **Sources:** product-owner approval (session, 2026-11-30) · **Related:** DR-022, DR-064, DR-067 … DR-071, DR-074, DR-075, DR-077, DR-078, DR-079, DR-083, DR-085, DR-086, DR-088, DR-089, ADR-0022 … ADR-0027, ADR-0030, ADR-0031, ADR-0033 … ADR-0037, PR-040, PR-041, PR-050, PR-070 … PR-073
+- **Allowed:** relationship records as described · **Not allowed:** treating a relationship, anchor, search result or extracted text as evidence by itself; narrowing P6 to one relationship type; activating anchors whose grapheme check is unevaluated; composite acceptance authorizing components
+- **Risk if ignored:** evidence laundering; P6 silently narrowed
+- **Revisit if:** OQ-E13 is decided; status rules are decided; Argument / Counterargument acceptance is decided
+- **Reviewer:** product owner · **Review trigger:** M4B implementation; OQ-E13 decision
+
+---
+
+### DR-088 — Tarka reasoning runs: ReasoningRun, StageRecord, Conclusion, uncertainty, what-if and challenge runs, interim status
+`PRODUCT` `ARCHITECTURE` `DATA` · **APPROVED** · 2026-11-30
+- **Decision (approved 2026-11-30; M4A dispositions T8, T9 (StageRecord and uncertainty), T11, T12, T13, A6):** A `ReasoningRun` is immutable and records the inquiry, the exact Question identity and version, active inputs, acceptances and validation results relied on, exclusions with reasons, sources by governed identifiers and hashes (passage `contentHash`, anchor `quotedTextHash`, acquisition SHA-256), rule and pipeline versions, configuration, outputs, provenance, uncertainty, limitations and timestamps; no canonical serialisation or hashing is invented and ADR-0028 §6 stays open. `StageRecord` and `Conclusion` are durable run outputs; "Why?" and human-readable presentation are derived views. An asserted `UNCERTAINTY`-kind Proposition and a run-produced `UncertaintyAssessment` are distinct; no confidence scores, thresholds or reason taxonomy (A6 DEFERRED). What-if runs are separate immutable runs with explicit modification manifests. A ChallengeRun references an exact conclusion version, preserves the original run, reports differences and assigns no PR-074 outcome until its rules are approved. Until a status algorithm is governed, claim status evaluation remains `UNVERIFIED`; P6 classification and eligibility, acceptance and provenance are still evaluated; no direct status assignment. Detail: [ADR-0039](architecture/decisions/0039-tarka-reasoning-runs.md).
+- **Why:** DR-014 and ADR-0033 §9.7 require reproducible, traceable reasoning; PR-070 … PR-073 require challenge.
+- **Not decided:** status algorithm, thresholds, coexistence, persistence, propagation (PR-044, PR-093, GAP-1b) — a separate governance track, not a prerequisite for this architecture; PR-074 outcome rules; linking asserted uncertainty to its subject (OPEN); uncertainty reason vocabulary (DEFERRED); PR-163; OQ-E21; ADR-0028 §6.
+- **Sources:** product-owner approval (session, 2026-11-30) · **Related:** DR-002, DR-003, DR-014, DR-075, DR-076, DR-077, DR-079, DR-084, DR-085 … DR-087, DR-089, ADR-0004, ADR-0027, ADR-0028, ADR-0031 … ADR-0033, ADR-0035 … ADR-0038, PR-041, PR-052, PR-070 … PR-074, PR-160 … PR-163
+- **Allowed:** runs as described · **Not allowed:** mutating runs or conclusions; assigning PR-074 outcomes; producing statuses other than `UNVERIFIED` without governed rules; confidence scores
+- **Risk if ignored:** irreproducible or silently changed conclusions
+- **Revisit if:** status rules or PR-074 outcome rules are decided
+- **Reviewer:** product owner · **Review trigger:** status-rule decision; M4B run implementation
+
+---
+
+### DR-089 — Claim target layer for evidence gate G4: TargetLayerAssignment
+`ARCHITECTURE` `DATA` · **APPROVED** · 2026-11-30
+- **Decision (approved 2026-11-30):** A `TargetLayerAssignment` states that a proposition, in its claim role in an inquiry, concerns a target layer (one value from an extension vocabulary), with origin and provenance; a claim may have several. An LLM-proposed assignment requires accountable human acceptance before use, preserving ADR-0033's requirement; a proposed assignment is never treated as accepted; the acceptance use that records this remains OPEN. G4 compares the passage's existing `Source.layer` with the claim's active target layer(s) by layer equality; DR-022 eligibility is therefore relative to the claim; without an active assignment G4 is pending and DR-022 is not currently satisfied for that use. Layer values come only from extension vocabularies; no Vedic-specific default. Detail: [ADR-0040](architecture/decisions/0040-claim-target-layer-for-evidence-gate-g4.md).
+- **Why:** G4 needs a claim-side target layer; ADR-0033's matrix already treats it as proposable and acceptable.
+- **Not decided:** the acceptance use for target-layer assignments (OPEN); G4 evaluation with several target layers (OPEN); DR-066; extension layer vocabularies.
+- **Sources:** product-owner approval (session, 2026-11-30) · **Related:** DR-019, DR-020, DR-022, DR-045, DR-057, DR-066, DR-077, DR-079, DR-085 … DR-088, ADR-0010, ADR-0011, ADR-0020, ADR-0033, ADR-0035 … ADR-0039, PR-113, PR-150 … PR-152
+- **Allowed:** target-layer assignments as described · **Not allowed:** using an unaccepted LLM-proposed assignment; inferring a target layer; domain-specific defaults in the core
+- **Risk if ignored:** substitution of one textual layer for another as evidence
+- **Revisit if:** the acceptance use or multi-layer evaluation is decided; DR-066 is decided
+- **Reviewer:** product owner · **Review trigger:** M4B evidence activation
+
+---
+
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-11-30 | DR-085 … DR-089 added and approved with ADR-0036 … ADR-0040 (M4A Tarka reasoning architecture): reasoning records; acceptance scope, uses and lifecycle; reasoning relationships; reasoning runs and interim status; claim target layer for G4. Dated notes added to DR-007, DR-074, DR-075, DR-077 and DR-079 (wording unchanged). OPEN and DEFERRED items preserved. |
 | 2026-11-30 | DR-084 added and approved: M3 clarifications — D1 blank pages create no Passage (`NO_CONTENT` kept at page level); D2 invisible OCR text creates no Passage; D3 collation records disclosed unmodified with FAIL/PARTIAL distinguishable, only `UNVERIFIED` derived, no new status; D4 exact matching kept, combining-sequence disclosure, grapheme boundaries `NOT_EVALUATED`. DR-083 unchanged. |
 | 2026-11-30 | DR-083 added and approved: M3 decisions P1 (PDF text as `Passage.original`, snapshot UNVERIFIED), P2 (modified: existing DR-077/DR-079 rules apply; no PDF-specific restriction), P3 (PDF page index is physical provenance, not a Locus), P4 (`pdf.page@1` physical page segmentation, with conditions), P5 (exact run concatenation; layout kept separately), P6 (exact, workspace-scoped search; normalised search deferred). OQ-V03 remains open. |
 | 2026-11-30 | DR-082 added and approved: M2 PDF ingestion within its defined scope; `pdfjs-dist` 6.5.438; operator-list glyph extraction behind the extractor interface; `PdfExtraction` traceability record; minimum Node.js 22.13.0; with conditions (pinned version and method, fidelity regression tests before upgrades, no OCR or external processing, extraction establishes no verification, rights approval or activation). Official-corpus ingestion and related questions remain open. |

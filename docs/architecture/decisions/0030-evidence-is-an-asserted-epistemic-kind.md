@@ -1,6 +1,6 @@
 # ADR-0030: EVIDENCE is an asserted epistemic kind
 
-- **Status:** Accepted (2026-11-03)
+- **Status:** Accepted (2026-11-03) · **Supplemented by** ADR-0038 (2026-11-30): evidence-relationship representation (GAP-1) and `AnchorReference`; the definition of `EVIDENCE` is unchanged
 - **Decision Register:** DR-074
 - **Product owner decision:** option P2-A1 explicitly selected (P2 product-semantics study, 2026-11-03)
 - **Resolves:** DR-058 and C-002 at the semantic level (PR-082); the exact evidence-relationship representation remains open
