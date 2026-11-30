@@ -38,11 +38,11 @@
 
 ## Status summary
 
-Verified against the entries below (91 entries; every entry appears exactly once in the index).
+Verified against the entries below (92 entries; every entry appears exactly once in the index).
 
 | Status | Count | Entries |
 |---|---|---|
-| APPROVED | 61 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089, DR-090, DR-091 |
+| APPROVED | 62 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089, DR-090, DR-091, DR-092 |
 | OPEN | 10 | DR-009, DR-010, DR-032, DR-041, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
 | REVIEW_REQUIRED | 14 | DR-030, DR-031, DR-034, DR-035, DR-036, DR-037, DR-038, DR-039, DR-040, DR-044, DR-045, DR-046, DR-050, DR-051 |
 | BLOCKED | 1 | DR-033 |
@@ -51,7 +51,7 @@ Verified against the entries below (91 entries; every entry appears exactly once
 | RESOLVED | 3 | DR-006, DR-058, DR-059 |
 | SUPERSEDED | 0 | — |
 | REJECTED | 0 | — |
-| **Total** | **91** | |
+| **Total** | **92** | |
 
 ## Index
 
@@ -148,6 +148,7 @@ Verified against the entries below (91 entries; every entry appears exactly once
 | DR-089 | Claim target layer for evidence gate G4: TargetLayerAssignment | ARCHITECTURE, DATA | APPROVED |
 | DR-090 | EvidenceRelationship: structural recording and inquiry-specific reasoning use | PRODUCT, ARCHITECTURE | APPROVED |
 | DR-091 | Contradiction: inactive recording before acceptance, basis and endpoints | PRODUCT, ARCHITECTURE | APPROVED |
+| DR-092 | Argument and Counterargument: recording as durable groupings | PRODUCT, ARCHITECTURE | APPROVED |
 
 ---
 
@@ -1263,6 +1264,7 @@ Verified against the entries below (91 entries; every entry appears exactly once
 
 - **Note (2026-11-30):** How the `EVIDENCE` endpoint of an `EvidenceRelationship` is established is now recorded by [DR-090](#dr-090--evidencerelationship-structural-recording-and-inquiry-specific-reasoning-use) (ADR-0041): recording requires existing endpoints in one workspace, an approved polarity and origin, but no `EVIDENCE` KindAssignment; `EVIDENCE` classification, acceptance and P6 eligibility are established per inquiry and operation when a reasoning operation relies on the relationship. This entry is otherwise unchanged.
 - **Note (2026-11-30):** Contradiction recording is detailed by [DR-091](#dr-091--contradiction-inactive-recording-before-acceptance-basis-and-endpoints) (ADR-0042): inactive recording before `CONTRADICTION` acceptance; required exact-text basis; two distinct endpoints in one workspace, kept in the supplied order; duplicates not rejected. This entry is otherwise unchanged.
+- **Note (2026-11-30):** Argument and Counterargument recording is detailed by [DR-092](#dr-092--argument-and-counterargument-recording-as-durable-groupings) (ADR-0043): author is the record origin; components are EvidenceRelationships, Inferences or Propositions, at least one, kept in order with repeats; Counterargument targets Argument, Inference or EvidenceRelationship for now (premise acceptance and Conclusion deferred); no semantic validation. Acceptance remains DEFERRED. This entry is otherwise unchanged.
 ---
 
 ### DR-088 — Tarka reasoning runs: ReasoningRun, StageRecord, Conclusion, uncertainty, what-if and challenge runs, interim status
@@ -1317,10 +1319,24 @@ Verified against the entries below (91 entries; every entry appears exactly once
 
 ---
 
+### DR-092 — Argument and Counterargument: recording as durable groupings
+`PRODUCT` `ARCHITECTURE` · **APPROVED** · 2026-11-30
+- **Decision (approved 2026-11-30; nine M4B.3.5 interpretations):** (1) The record's `origin` identifies who recorded an Argument or Counterargument; there is no separate author field; attribution to a scholar or other person is a separate concept (DR-078). (2) Components of both are references to `EvidenceRelationship`, `Inference` or `Proposition` records only. (3) Each has at least one component. (4) Components keep the exact supplied order and multiplicity; repeats are permitted, never deduplicated or reordered. (5) Counterargument attack targets are `Argument`, `Inference` or `EvidenceRelationship`; premise-acceptance and `Conclusion` targets are deferred until their records exist; no other target type is accepted. (6) No check that components derive, support, defeat or undermine the target. (7) No `revises` field now; future revisions are new records inheriting no acceptance or governed state. (8) PR-073 applies, but structural recording cannot establish whether a Counterargument was manufactured; this is a recorded limitation, not satisfied by validation. (9) No descriptive text on Counterargument now. Both remain inactive groupings; acceptance is DEFERRED and composite acceptance never authorizes components (DR-087). Detail: [ADR-0043](architecture/decisions/0043-argument-and-counterargument-recording.md).
+- **Why:** ADR-0038 §2.6 left author versus origin, Counterargument component types, cardinality, repeats, unrepresentable targets, revision and descriptive text undefined.
+- **Not decided:** Argument and Counterargument acceptance (DEFERRED); whether arguments as units affect status (OPEN); premise-acceptance and Conclusion targets; revision representation; descriptive text; attribution of arguments; challenge materiality and outcomes (PR-074, PROVISIONAL); detection of manufactured counterarguments.
+- **Sources:** product-owner approval (session, 2026-11-30; M4B.3.5 ambiguity report) · **Related:** DR-024, DR-077, DR-078, DR-085 … DR-087, DR-091, ADR-0033, ADR-0034, ADR-0036 … ADR-0039, ADR-0042, ADR-0043, PR-071, PR-073, PR-074
+- **Allowed:** recording inactive Argument and Counterargument groupings meeting these rules · **Not allowed:** a separate author field or inferring attribution from origin; other component or target types; empty component lists; reordering or deduplicating components; semantic validation of components against targets; composite acceptance authorizing components; claiming structural validation satisfies PR-073; reading this decision as enabling acceptance
+- **Risk if ignored:** groupings mistaken for evaluated reasoning; components activated through a composite
+- **Revisit if:** Argument / Counterargument acceptance is decided; `PREMISE` acceptance or Conclusions are implemented; revision is needed
+- **Reviewer:** product owner · **Review trigger:** M4B.3.5 implementation; M4B.4 reasoning runs
+
+---
+
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-11-30 | DR-092 added and approved with ADR-0043: Argument and Counterargument recorded as durable groupings — origin as author; EvidenceRelationship / Inference / Proposition components, at least one, order and repeats preserved; Counterargument targets Argument / Inference / EvidenceRelationship (premise acceptance and Conclusion deferred); no semantic validation, revision field or descriptive text; PR-073 limitation recorded. Dated note added to DR-087 (wording unchanged); ADR-0038 status line cross-referenced. |
 | 2026-11-30 | DR-091 added and approved with ADR-0042: Contradiction recorded as an inactive proposal before `CONTRADICTION` acceptance (ADR-0033 "Required to record" / "Acceptance before recording" read as recording an active contradiction); required exact-text basis; distinct endpoints in one workspace, kept in supplied order; duplicates not rejected. Dated notes added to DR-077 and DR-087 (wording unchanged); ADR-0033 and ADR-0038 status lines cross-referenced. |
 | 2026-11-30 | DR-090 added and approved with ADR-0041: EvidenceRelationship structural recording (no `EVIDENCE` KindAssignment required; inactive) and inquiry-specific reasoning use (`EVIDENCE` classification, DR-077 acceptance and DR-079 eligibility per operation). Dated note added to DR-087 (wording unchanged); ADR-0038 status line cross-referenced. OQ-E13, OQ-E18, OQ-E19 unchanged. |
 | 2026-11-30 | DR-085 … DR-089 added and approved with ADR-0036 … ADR-0040 (M4A Tarka reasoning architecture): reasoning records; acceptance scope, uses and lifecycle; reasoning relationships; reasoning runs and interim status; claim target layer for G4. Dated notes added to DR-007, DR-074, DR-075, DR-077 and DR-079 (wording unchanged). OPEN and DEFERRED items preserved. |
