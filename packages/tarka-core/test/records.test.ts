@@ -5,8 +5,10 @@ import {
   Acceptance,
   AcceptanceUse,
   AnchorReference,
+  Argument,
   ClaimRole,
   Contradiction,
+  Counterargument,
   Definition,
   EpistemicKind,
   EvidenceRelationship,
@@ -99,6 +101,18 @@ const VALID_RECORDS = {
     propositionIds: [ulid(2), ulid(3)],
     basis: "They give different years.",
   },
+  Argument: {
+    ...base,
+    type: "Argument",
+    targetPropositionId: ulid(2),
+    components: [{ type: "Proposition", id: ulid(3) }],
+  },
+  Counterargument: {
+    ...base,
+    type: "Counterargument",
+    attackTarget: { type: "Argument", id: ulid(2) },
+    components: [{ type: "Inference", id: ulid(3) }],
+  },
 } as const;
 
 const SCHEMAS = {
@@ -114,6 +128,8 @@ const SCHEMAS = {
   EvidenceRelationship,
   Inference,
   Contradiction,
+  Argument,
+  Counterargument,
 } as const;
 
 describe("record schemas", () => {

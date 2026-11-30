@@ -357,6 +357,61 @@ export const Contradiction = z
   });
 export type Contradiction = z.infer<typeof Contradiction>;
 
+/** Record types an Argument or Counterargument may reference as components (DR-092 §2.2). */
+export const GroupingComponentType = z.enum(["EvidenceRelationship", "Inference", "Proposition"]);
+export type GroupingComponentType = z.infer<typeof GroupingComponentType>;
+
+/** A reference to one component record. Components are referenced, never copied. */
+export const GroupingComponent = z.strictObject({ type: GroupingComponentType, id: Ulid });
+export type GroupingComponent = z.infer<typeof GroupingComponent>;
+
+/**
+ * A durable grouping of existing records stating a case for one target
+ * proposition (ADR-0038 §2.6; DR-092 / ADR-0043). Components keep their exact
+ * order and multiplicity. `origin` identifies who recorded it; there is no
+ * separate author. It has no inference logic of its own: nothing checks that
+ * the components derive or support the target. It is inactive; its acceptance
+ * is DEFERRED, and accepting it would never authorize its components. It
+ * carries no strength, sufficiency, truth or status.
+ */
+export const Argument = z.strictObject({
+  type: z.literal("Argument"),
+  id: Ulid,
+  targetPropositionId: Ulid,
+  components: z.array(GroupingComponent).min(1),
+  origin: Origin,
+  createdAt: Timestamp,
+});
+export type Argument = z.infer<typeof Argument>;
+
+/**
+ * Attack target types available now (DR-092 §2.3). A premise acceptance and a
+ * Conclusion are approved targets (ADR-0038 §2.6) but deferred until those
+ * records exist.
+ */
+export const AttackTargetType = z.enum(["Argument", "Inference", "EvidenceRelationship"]);
+export type AttackTargetType = z.infer<typeof AttackTargetType>;
+
+export const AttackTarget = z.strictObject({ type: AttackTargetType, id: Ulid });
+export type AttackTarget = z.infer<typeof AttackTarget>;
+
+/**
+ * A durable grouping of existing records attacking one target (ADR-0038
+ * §2.6; DR-092 / ADR-0043), recorded as an inactive proposal. Same component
+ * rules as Argument. Nothing checks that the components defeat or undermine
+ * the target, and recording cannot establish whether a counterargument was
+ * manufactured (PR-073 remains applicable; DR-092 §2.6).
+ */
+export const Counterargument = z.strictObject({
+  type: z.literal("Counterargument"),
+  id: Ulid,
+  attackTarget: AttackTarget,
+  components: z.array(GroupingComponent).min(1),
+  origin: Origin,
+  createdAt: Timestamp,
+});
+export type Counterargument = z.infer<typeof Counterargument>;
+
 export const TarkaRecord = z.discriminatedUnion("type", [
   Inquiry,
   Question,
@@ -370,6 +425,8 @@ export const TarkaRecord = z.discriminatedUnion("type", [
   EvidenceRelationship,
   Inference,
   Contradiction,
+  Argument,
+  Counterargument,
 ]);
 export type TarkaRecord = z.infer<typeof TarkaRecord>;
 export type RecordType = TarkaRecord["type"];
