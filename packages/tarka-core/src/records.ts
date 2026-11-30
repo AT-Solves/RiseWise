@@ -301,6 +301,33 @@ export const EvidenceRelationship = z.strictObject({
 });
 export type EvidenceRelationship = z.infer<typeof EvidenceRelationship>;
 
+/**
+ * An explicit derivation (ADR-0038 §2.4, R6): ordered premise propositions
+ * (exact versions; records are immutable) → one derived proposition, with
+ * origin and method. Inference dependencies are acyclic; no other
+ * relationship type is subject to that rule.
+ *
+ * An Inference is not the `INFERENCE` kind and never assigns `INFERRED`
+ * (DR-075: rules only). It is an inactive proposal until accepted
+ * (`INFERENCE`, ADR-0037), which is not enabled; accepting it would not accept
+ * its premises (DR-077 Safeguard A). It establishes no truth, support,
+ * sufficiency or status, and has no inquiry field (ADR-0036 §2.1).
+ *
+ * `method` is the stated method of the step as descriptive text: ADR-0038
+ * names it but defines no vocabulary. "The inputs used" (ADR-0038 §2.4) is not
+ * yet represented beyond the premises (see the M4B.3.3 report).
+ */
+export const Inference = z.strictObject({
+  type: z.literal("Inference"),
+  id: Ulid,
+  premisePropositionIds: z.array(Ulid).min(1),
+  derivedPropositionId: Ulid,
+  method: ExactText,
+  origin: Origin,
+  createdAt: Timestamp,
+});
+export type Inference = z.infer<typeof Inference>;
+
 export const TarkaRecord = z.discriminatedUnion("type", [
   Inquiry,
   Question,
@@ -312,6 +339,7 @@ export const TarkaRecord = z.discriminatedUnion("type", [
   Acceptance,
   AnchorReference,
   EvidenceRelationship,
+  Inference,
 ]);
 export type TarkaRecord = z.infer<typeof TarkaRecord>;
 export type RecordType = TarkaRecord["type"];

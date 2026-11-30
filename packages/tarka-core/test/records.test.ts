@@ -9,6 +9,7 @@ import {
   Definition,
   EpistemicKind,
   EvidenceRelationship,
+  Inference,
   Inquiry,
   KindAssignment,
   Origin,
@@ -84,6 +85,13 @@ const VALID_RECORDS = {
     targetPropositionId: ulid(3),
     polarity: "SUPPORTS",
   },
+  Inference: {
+    ...base,
+    type: "Inference",
+    premisePropositionIds: [ulid(2), ulid(3)],
+    derivedPropositionId: ulid(4),
+    method: "natural-language step",
+  },
 } as const;
 
 const SCHEMAS = {
@@ -97,6 +105,7 @@ const SCHEMAS = {
   Acceptance,
   AnchorReference,
   EvidenceRelationship,
+  Inference,
 } as const;
 
 describe("record schemas", () => {

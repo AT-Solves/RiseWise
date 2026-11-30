@@ -3,6 +3,7 @@ export * from "./acceptance.js";
 export * from "./adapters/memory-store.js";
 export * from "./anchor-reference.js";
 export * from "./evidence-relationship.js";
+export * from "./inference.js";
 export * from "./operations.js";
 export * from "./records.js";
 export * from "./store.js";
