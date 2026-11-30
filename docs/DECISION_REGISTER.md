@@ -38,11 +38,11 @@
 
 ## Status summary
 
-Verified against the entries below (80 entries; every entry appears exactly once in the index).
+Verified against the entries below (81 entries; every entry appears exactly once in the index).
 
 | Status | Count | Entries |
 |---|---|---|
-| APPROVED | 50 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080 |
+| APPROVED | 51 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081 |
 | OPEN | 10 | DR-009, DR-010, DR-032, DR-041, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
 | REVIEW_REQUIRED | 14 | DR-030, DR-031, DR-034, DR-035, DR-036, DR-037, DR-038, DR-039, DR-040, DR-044, DR-045, DR-046, DR-050, DR-051 |
 | BLOCKED | 1 | DR-033 |
@@ -51,7 +51,7 @@ Verified against the entries below (80 entries; every entry appears exactly once
 | RESOLVED | 3 | DR-006, DR-058, DR-059 |
 | SUPERSEDED | 0 | — |
 | REJECTED | 0 | — |
-| **Total** | **80** | |
+| **Total** | **81** | |
 
 ## Index
 
@@ -137,6 +137,7 @@ Verified against the entries below (80 entries; every entry appears exactly once
 | DR-078 | Interpretation semantics: source Interpretation records, the INTERPRETATION kind, attribution and LLM origin | PRODUCT, ARCHITECTURE | APPROVED |
 | DR-079 | Unsourced propositions and model knowledge: grounding, eligibility and recalled citations | PRODUCT, ARCHITECTURE | APPROVED |
 | DR-080 | M0 development tooling: Node.js 22 LTS, pnpm workspace, Vitest, Biome, GitHub Actions | TECHNICAL, OPERATIONAL | APPROVED |
+| DR-081 | M1 source-kernel domain-model decisions and acceptance criteria | TECHNICAL, DATA | APPROVED |
 
 ---
 
@@ -219,6 +220,7 @@ Verified against the entries below (80 entries; every entry appears exactly once
 - **Revisit if:** product owner changes the delivery mode
 - **Reviewer:** product owner · **Review trigger:** each step
 - **Note (2026-11-28):** The product owner authorised milestone M0 (development foundation) as the next step: licence, workspace, TypeScript configuration, Zod dependency, test runner, lint/format and CI only ([DR-042](#dr-042--code-licence), [DR-080](#dr-080--m0-development-tooling-nodejs-22-lts-pnpm-workspace-vitest-biome-github-actions)). M0 adds no domain schemas, database, importers, corpus downloads, Tarka, LLM integration, embeddings, UI, authentication or deployment; each of those still requires its own explicit approval. This entry is otherwise unchanged.
+- **Note (2026-11-28):** The product owner authorised milestone M1 (Source and Evidence Kernel): TypeScript + Zod domain models and validation rules for approved source-layer contracts (ADR-0001 … ADR-0028), limited to components whose semantics are already decided. Open items remain blocked: grapheme segmentation (OQ-E13), SourceSnapshot hash serialisation (ADR-0028 §6), composite EvidenceAnchor hash (OQ-E18), rights mapping per use context (OQ-L01, OQ-L15), the evidence-relationship representation and reasoning records. M1 adds no PDF ingestion, segmentation, database, Tarka, LLM integration, status computation, UI, API, authentication or deployment. This entry is otherwise unchanged.
 
 ### DR-008 — Proposed technical defaults
 `TECHNICAL` · **PROPOSED** · 2026-10-26
@@ -1122,10 +1124,34 @@ Verified against the entries below (80 entries; every entry appears exactly once
 
 ---
 
+### DR-081 — M1 source-kernel domain-model decisions and acceptance criteria
+`TECHNICAL` `DATA` · **APPROVED** · 2026-11-28
+- **Decision (approved 2026-11-28):** For the M1 Source and Evidence Kernel:
+  - **D1 Edition:** only `id` and `workId` are defined. The remaining Edition metadata schema is not frozen; `published` vs `years` and metadata verification tags are deferred; no other metadata fields are introduced.
+  - **D2 Licence scope:** `LicenceRecord.scope` takes `UNDERLYING_WORK`, `EDITION_APPARATUS`, `DIGITAL_REPRESENTATION` or `ANNOTATION_LAYER`. Scope and attachment level are separate concepts; no one-to-one mapping between them is enforced.
+  - **D3 Locus scope target:** a Locus carries a typed reference to a Work or an Edition, which must match its CitationScheme's scope (`WORK` → Work, `EDITION` → Edition).
+  - **D4 Snapshot origin:** `SourceSnapshot.producedBy` supports only `ACQUISITION`. Derivation and correction workflows are deferred; no correction structures are introduced.
+  - **D5 Kinds:** Agent kinds (`PERSON`, `ORGANISATION`, `TOOL`, `MODEL`, `USER`) and Source kinds (`DIGITAL_TEXT`, `SCAN`, `PRINT_REFERENCE`) are versioned, append-only core enumerations: existing values are never silently removed or reused; new values require an approved core change; no namespaced extension values.
+  - **D6 Hashing:** SHA-256 over the canonical text bytes (ADR-0027) via Node.js `node:crypto`; `@types/node` remains a development dependency; digests are lowercase hexadecimal; algorithm identification alongside stored hashes stays deferred (ADR-0027 rule 9).
+  - **Acceptance criteria:** M1 is complete when M1-AC01 … M1-AC10 are met: (01) Work, Edition and Source relationships follow the approved source model; (02) SourceSnapshot and Passage preserve original source text without normalization; (03) Passage ordering and relationships follow DR-068; (04) source text hashes follow DR-071 and ADR-0027; (05) EvidenceAnchor validation follows approved structural rules without claiming grapheme safety; (06) rights calculations follow ADR-0012 and preserve unknown restrictions; (07) provenance, verification, licensing and availability remain separate concepts; (08) no implementation bypasses P5, P6 or P7 safeguards; (09) all implemented behaviour has automated tests, including negative cases; (10) deferred decisions remain explicitly blocked rather than implemented through assumptions.
+- **Why:** M1 review identified field-level choices not fixed by ADR-0001 … ADR-0028 or the source model.
+- **Not decided:** remaining Edition metadata; derivation and correction workflows; grapheme segmentation (OQ-E13); SourceSnapshot hash serialisation (ADR-0028 §6); composite EvidenceAnchor hash (OQ-E18); anchor migration (OQ-E19); hash algorithm identification (ADR-0027 rule 9); rights mapping per use context (OQ-L01, OQ-L15); `LOCUS_MAPS_TO` and `DESIGNATED_ROOT_TEXT_FOR` contracts.
+- **Sources:** product-owner approval (session, 2026-11-28; M1 domain-model review) · **Related:** DR-007, DR-062, DR-080, ADR-0001, ADR-0004, ADR-0006, ADR-0011, ADR-0016, ADR-0027
+- **Allowed:** implementing the decisions above in the M1 kernel · **Not allowed:** adding Edition metadata fields, derivation variants or kind values without approval; reading D2 as a scope-to-attachment rule
+- **Risk if ignored:** field-level assumptions frozen into stored data
+- **Revisit if:** Edition metadata, correction workflows or a non-Node runtime are taken up
+- **Reviewer:** product owner · **Review trigger:** next change to these schemas
+- **Note (2026-11-30):** Final M1 field review approved: `Work.title`, `Source.providerAgentId` and `Source.format` are deferred and not modelled (Work titles and metadata need a decision; the provider is recorded on the Acquisition; file formats on the Manifest). `Work.extensionFields` (ADR-0011), `Acquisition.providerAgentId` and `Locus.address` (the address within the scheme, without the scheme prefix) are retained. Decisions D1–D6 above are unchanged.
+
+---
+
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-11-30 | Dated note added to DR-081: `Work.title`, `Source.providerAgentId` and `Source.format` deferred; `Work.extensionFields`, `Acquisition.providerAgentId` and `Locus.address` retained. |
+| 2026-11-28 | DR-081 added and approved: M1 source-kernel domain-model decisions D1–D6 (Edition `id`/`workId` only; four licence scopes, independent of attachment level; typed Locus scope target checked against scheme scope; snapshot origin ACQUISITION only; append-only core Agent and Source kinds; `node:crypto` SHA-256 hashing) and acceptance criteria M1-AC01 … M1-AC10. |
+| 2026-11-28 | Dated note added to DR-007: M1 (Source and Evidence Kernel) authorised for approved source-layer contracts only; open items remain blocked. |
 | 2026-11-28 | DR-042 approved: RiseWise application code licensed under Apache-2.0 (corpus and content licences remain DR-043). DR-080 added and approved: M0 development tooling (Node.js 22 LTS, pnpm workspace, TypeScript strict, Zod, Vitest, Biome, GitHub Actions on GitHub-hosted runners). Dated notes added to DR-007 (M0 authorised; later steps still need approval) and DR-008 (pnpm workspace approved; remainder PROPOSED). OQ-L06 resolved. |
 | 2026-11-28 | DR-079 approved (ADR-0035): unsourced propositions and model knowledge — grounding classification (directly sourced / derived / unsourced) by bases; reasoning eligibility per operation on the inputs actually relied on (defines "otherwise eligible" in DR-077 P5-10); explicit assumptions visible but not status-affecting (O2 revisit deferred); recalled citations are unsourced discovery leads; no status transitions defined; eligibility follows grounding, not origin; labelled display with disclosure; domain-neutral. Dated notes added to DR-073, DR-074, DR-076, DR-077 and DR-078 (wording unchanged). |
 | 2026-11-28 | DR-078 approved (ADR-0034): Interpretation semantics — source Interpretation entity and `INTERPRETATION` kind distinct; attribution, source-text observation and reading are separate propositions; the anchored passage is the evidential material and the record never substitutes for it; authorship is a separate attribution proposition; LLM-authored readings never evidence; LLM extractions keep `LLM_PROPOSED`, with verification separate from acceptance; `SUTRA_TYPE` deferred; P6/P7 label and §11f heading inconsistencies recorded. Dated notes added to DR-017, DR-073, DR-074, DR-076 and DR-077 (wording unchanged). |

@@ -2,7 +2,7 @@
   "name": "@risewise/core",
   "version": "0.0.0",
   "private": true,
-  "description": "RiseWise domain models and validation schemas (not yet authorised; see DR-007).",
+  "description": "RiseWise Source and Evidence Kernel: domain models and validation rules for approved source-layer contracts.",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
