@@ -2,3 +2,7 @@ packages:
   - "packages/*"
 
 engineStrict: true
+
+# pdfjs-dist renders with an optional native canvas package; RiseWise only extracts text (M2).
+ignoredOptionalDependencies:
+  - "@napi-rs/canvas"

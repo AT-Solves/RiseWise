@@ -38,11 +38,11 @@
 
 ## Status summary
 
-Verified against the entries below (81 entries; every entry appears exactly once in the index).
+Verified against the entries below (82 entries; every entry appears exactly once in the index).
 
 | Status | Count | Entries |
 |---|---|---|
-| APPROVED | 51 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081 |
+| APPROVED | 52 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082 |
 | OPEN | 10 | DR-009, DR-010, DR-032, DR-041, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
 | REVIEW_REQUIRED | 14 | DR-030, DR-031, DR-034, DR-035, DR-036, DR-037, DR-038, DR-039, DR-040, DR-044, DR-045, DR-046, DR-050, DR-051 |
 | BLOCKED | 1 | DR-033 |
@@ -51,7 +51,7 @@ Verified against the entries below (81 entries; every entry appears exactly once
 | RESOLVED | 3 | DR-006, DR-058, DR-059 |
 | SUPERSEDED | 0 | — |
 | REJECTED | 0 | — |
-| **Total** | **81** | |
+| **Total** | **82** | |
 
 ## Index
 
@@ -138,6 +138,7 @@ Verified against the entries below (81 entries; every entry appears exactly once
 | DR-079 | Unsourced propositions and model knowledge: grounding, eligibility and recalled citations | PRODUCT, ARCHITECTURE | APPROVED |
 | DR-080 | M0 development tooling: Node.js 22 LTS, pnpm workspace, Vitest, Biome, GitHub Actions | TECHNICAL, OPERATIONAL | APPROVED |
 | DR-081 | M1 source-kernel domain-model decisions and acceptance criteria | TECHNICAL, DATA | APPROVED |
+| DR-082 | M2 PDF ingestion: scope, pdfjs-dist, operator-list extraction, PdfExtraction record, Node.js 22.13 | TECHNICAL, DATA, SECURITY | APPROVED |
 
 ---
 
@@ -1145,10 +1146,37 @@ Verified against the entries below (81 entries; every entry appears exactly once
 
 ---
 
+### DR-082 — M2 PDF ingestion: scope, pdfjs-dist, operator-list extraction, PdfExtraction record, Node.js 22.13
+`TECHNICAL` `DATA` `SECURITY` · **APPROVED** · 2026-11-30
+- **Decision (approved 2026-11-30):**
+  1. **Scope.** The M2 PDF ingestion implementation (`packages/ingestion`) is approved within its defined scope: private research uploads through the USER_SUPPLIED pathway (DR-028, DR-024) with a required rights attestation; original bytes kept in content-addressed, write-once storage and identified by SHA-256; text-layer extraction with page-level results; provenance via M1 `Acquisition` and `ProvenanceRecord` (`acquire`, `parse`); outcomes use the existing lifecycle states `ACQUIRED` and `PARSE_FAILED`. Official-corpus uploads are refused (`BLOCKED`).
+  2. **Dependency.** `pdfjs-dist` is the PDF extraction dependency, pinned at exactly 6.5.438; its optional native canvas package is not installed.
+  3. **Extraction method.** Text is read from the operator list as each glyph's mapped Unicode, in content-stream order (`operator-list-glyph-unicode`), not from `getTextContent()`, which drops or rewrites characters (ZWJ, ZWNJ, zero-width space, soft hyphen, RLM removed; U+FEFF, NBSP, tab, U+2028 turned into spaces). The method is isolated behind the `PdfTextExtractor` interface.
+  4. **Traceability record.** `PdfExtraction` is approved as the intermediate, non-citable output of the `parse` activity: PDF SHA-256, extractor name, version and method, extraction time, and per-page status, text runs (exact text, ADR-0027 hash, positioning operators, invisibility, unmapped glyph count) and warnings.
+  5. **Runtime.** The minimum Node.js version is 22.13.0 (within Node.js 22 LTS, DR-080), as required by `pdfjs-dist`.
+- **Conditions:**
+  - The exact dependency version and extraction method are preserved; any change is a governed change.
+  - A PDF.js upgrade requires the Unicode fidelity regression tests to pass (Devanagari, Vedic accents in both orders, NFC/NFD distinctness, ZWJ/ZWNJ, U+FEFF and other format and space characters, astral characters, punctuation, and the pinned lone-surrogate behaviour).
+  - Any change in extraction behaviour is investigated before upgrading.
+  - Use of the operator-list API (glyph objects, which are not part of PDF.js's typed public API) remains isolated in the extractor adapter.
+  - No OCR and no external processing are authorised.
+  - Extraction does not establish authenticity, accuracy, authority, rights approval or activation; no SourceSnapshot, Passage, VerificationRecord or LicenceRecord is created by ingestion.
+- **Known limitation recorded:** PDF.js rewrites a ToUnicode entry for an unpaired surrogate (U+D800) as U+10000 inside the library; this cannot be detected from its output and is pinned by a test.
+- **Why:** M2 needs reproducible, fidelity-preserving acquisition and extraction before any Taittirīya Saṃhitā material can be considered.
+- **Not decided (remain open):** official-corpus acquisition approval (source-model.md §5; DR-032 / OQ-L04; OQ-L01 / OQ-L15; DR-043 / OQ-L05; DR-033); Passage segmentation for PDF-derived sources, page loci and the TS citation scheme (OQ-E14, OQ-V03); availability holding for unverified PDF text and OCR governance (PR-152, DR-047); the licence record and its scope for a user attestation (DR-081 D2); the Source ↔ Acquisition link before a snapshot exists; where workspace scope is represented on Source records (DR-024); the default maximum file size; the "official corpus" / "private research corpus" terminology versus governed terms; PR-220's documentation-only wording.
+- **Sources:** product-owner approval (session, 2026-11-30; M2 report) · **Related:** DR-007, DR-021, DR-022, DR-023, DR-024, DR-028, DR-071, DR-080, DR-081, ADR-0004, ADR-0009, ADR-0010, ADR-0012, ADR-0021, ADR-0027
+- **Allowed:** private PDF ingestion as described; upgrading PDF.js after the fidelity tests pass and any behaviour change is investigated · **Not allowed:** official-corpus ingestion; OCR; external processing; using `getTextContent()` text as the text of record; treating extracted text as verified, authoritative, rights-cleared, citable or active
+- **Risk if ignored:** silent character loss in Sanskrit text; unverified material entering the official corpus
+- **Revisit if:** official-corpus approval, Passage segmentation or OCR governance is decided; PDF.js changes its operator-list glyph objects
+- **Reviewer:** product owner · **Review trigger:** any PDF.js upgrade; any change to the extraction method
+
+---
+
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-11-30 | DR-082 added and approved: M2 PDF ingestion within its defined scope; `pdfjs-dist` 6.5.438; operator-list glyph extraction behind the extractor interface; `PdfExtraction` traceability record; minimum Node.js 22.13.0; with conditions (pinned version and method, fidelity regression tests before upgrades, no OCR or external processing, extraction establishes no verification, rights approval or activation). Official-corpus ingestion and related questions remain open. |
 | 2026-11-30 | Dated note added to DR-081: `Work.title`, `Source.providerAgentId` and `Source.format` deferred; `Work.extensionFields`, `Acquisition.providerAgentId` and `Locus.address` retained. |
 | 2026-11-28 | DR-081 added and approved: M1 source-kernel domain-model decisions D1–D6 (Edition `id`/`workId` only; four licence scopes, independent of attachment level; typed Locus scope target checked against scheme scope; snapshot origin ACQUISITION only; append-only core Agent and Source kinds; `node:crypto` SHA-256 hashing) and acceptance criteria M1-AC01 … M1-AC10. |
 | 2026-11-28 | Dated note added to DR-007: M1 (Source and Evidence Kernel) authorised for approved source-layer contracts only; open items remain blocked. |

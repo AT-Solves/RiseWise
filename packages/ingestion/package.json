@@ -1,0 +1,16 @@
+{
+  "name": "@risewise/ingestion",
+  "version": "0.0.0",
+  "private": true,
+  "description": "RiseWise M2: rights-aware PDF acquisition and text-layer extraction (no OCR, no segmentation).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@risewise/core": "workspace:*",
+    "pdfjs-dist": "6.5.438",
+    "zod": "4.6.7"
+  }
+}
