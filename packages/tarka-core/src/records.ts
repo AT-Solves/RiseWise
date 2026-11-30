@@ -272,6 +272,35 @@ export const AnchorReference = z.strictObject({
 });
 export type AnchorReference = z.infer<typeof AnchorReference>;
 
+/** The only approved polarities (ADR-0038 §2.3; DR-074 leaves other values undecided). */
+export const EvidencePolarity = z.enum(["SUPPORTS", "CONTRADICTS"]);
+export type EvidencePolarity = z.infer<typeof EvidencePolarity>;
+
+/**
+ * A proposed evidence-to-claim relationship (ADR-0038 §2.3), recorded under
+ * DR-090 / ADR-0041 Stage 1: two existing propositions in one workspace, an
+ * approved polarity, and origin. It has no inquiry field (ADR-0036 §2.1;
+ * ADR-0041 §2.1).
+ *
+ * The source endpoint is named neutrally: whether it is an `EVIDENCE`
+ * proposition is established per inquiry when a reasoning operation relies on
+ * the relationship (ADR-0041 §2.2), not when it is recorded. A recorded
+ * relationship is inactive (DR-077 P5-1, P5-4) and implies no acceptance,
+ * verification, eligibility, truth, sufficiency or status. `SUPPORTS` is not
+ * `SUPPORTED`; `CONTRADICTS` is not false. A change of endpoint or polarity is
+ * a new record.
+ */
+export const EvidenceRelationship = z.strictObject({
+  type: z.literal("EvidenceRelationship"),
+  id: Ulid,
+  sourcePropositionId: Ulid,
+  targetPropositionId: Ulid,
+  polarity: EvidencePolarity,
+  origin: Origin,
+  createdAt: Timestamp,
+});
+export type EvidenceRelationship = z.infer<typeof EvidenceRelationship>;
+
 export const TarkaRecord = z.discriminatedUnion("type", [
   Inquiry,
   Question,
@@ -282,6 +311,7 @@ export const TarkaRecord = z.discriminatedUnion("type", [
   Definition,
   Acceptance,
   AnchorReference,
+  EvidenceRelationship,
 ]);
 export type TarkaRecord = z.infer<typeof TarkaRecord>;
 export type RecordType = TarkaRecord["type"];

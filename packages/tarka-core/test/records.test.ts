@@ -8,6 +8,7 @@ import {
   ClaimRole,
   Definition,
   EpistemicKind,
+  EvidenceRelationship,
   Inquiry,
   KindAssignment,
   Origin,
@@ -76,6 +77,13 @@ const VALID_RECORDS = {
     },
     mode: "VERBATIM",
   },
+  EvidenceRelationship: {
+    ...base,
+    type: "EvidenceRelationship",
+    sourcePropositionId: ulid(2),
+    targetPropositionId: ulid(3),
+    polarity: "SUPPORTS",
+  },
 } as const;
 
 const SCHEMAS = {
@@ -88,6 +96,7 @@ const SCHEMAS = {
   Definition,
   Acceptance,
   AnchorReference,
+  EvidenceRelationship,
 } as const;
 
 describe("record schemas", () => {
