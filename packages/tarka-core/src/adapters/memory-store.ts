@@ -9,17 +9,30 @@ import type { TarkaStore } from "../store.js";
 export function memoryTarkaStore(): TarkaStore & { readonly size: number } {
   const byId = new Map<string, TarkaRecord>();
   const order: TarkaRecord[] = [];
+
+  function appendAll(inputs: readonly TarkaRecord[]): void {
+    // Validate and check every record before writing any of them.
+    const records = inputs.map((r) => TarkaRecord.parse(structuredClone(r)));
+    const seen = new Set<string>();
+    for (const record of records) {
+      if (byId.has(record.id) || seen.has(record.id))
+        throw new Error(`record ${record.id} already exists; records are append-only`);
+      seen.add(record.id);
+    }
+    for (const record of records) {
+      byId.set(record.id, record);
+      order.push(record);
+    }
+  }
+
   return {
     get size() {
       return order.length;
     },
     append(input) {
-      const record = TarkaRecord.parse(structuredClone(input));
-      if (byId.has(record.id))
-        throw new Error(`record ${record.id} already exists; records are append-only`);
-      byId.set(record.id, record);
-      order.push(record);
+      appendAll([input]);
     },
+    appendAll,
     get<T extends RecordType>(type: T, id: Ulid): RecordOf<T> | undefined {
       const record = byId.get(id);
       return record?.type === type ? (structuredClone(record) as RecordOf<T>) : undefined;

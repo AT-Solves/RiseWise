@@ -12,16 +12,15 @@ export function ulid(n: number): Ulid {
 
 export const WS_A = ulid(900001);
 export const WS_B = ulid(900002);
-export const HUMAN: Origin = { actorType: "HUMAN", agentId: ulid(800001) };
-export const MODEL: Origin = {
-  actorType: "MODEL",
+export const USER: Origin = { actorType: "USER", agentId: ulid(800001) };
+export const LLM: Origin = {
+  actorType: "LLM",
   agentId: ulid(800002),
   provider: "example-provider",
   model: "example-model",
   modelVersion: "2026-01",
   promptVersion: "prompt@1",
 };
-export const RULE: Origin = { actorType: "RULE", ruleId: "tarka.rule.example", ruleVersion: "1" };
 
 export function testDeps(): TarkaDeps & { store: ReturnType<typeof memoryTarkaStore> } {
   let next = 1;

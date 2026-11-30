@@ -1,7 +1,6 @@
 import type { Ulid } from "@risewise/core";
 import {
   ClaimRole,
-  ClaimRoleWithdrawal,
   Definition,
   type DefinitionScope,
   type EpistemicKind,
@@ -19,8 +18,22 @@ import { type TarkaDeps, TarkaRuleViolation } from "./store.js";
 /*
  * M4B.1 operations (DR-085 / ADR-0036). Each operation validates first and
  * appends only when every check passes. No operation edits or deletes a
- * record, and none assigns a status, accepts anything or decides materiality.
+ * record, and none assigns a status, accepts, verifies or activates anything,
+ * or decides materiality. A record's origin is never treated as acceptance.
  */
+
+/**
+ * ADR-0036 §2.7: revising a question versus adding a follow-up is a recorded
+ * human decision. Only a USER origin may make it; an LLM cannot.
+ */
+function requireHumanDecision(origin: Origin, decision: string): void {
+  if (origin.actorType !== "USER") {
+    throw new TarkaRuleViolation(
+      "HUMAN_DECISION_REQUIRED",
+      `${decision} is a recorded human decision and needs a USER origin`,
+    );
+  }
+}
 
 function must<T extends RecordType>(deps: TarkaDeps, type: T, id: Ulid): RecordOf<T> {
   const record = deps.store.get(type, id);
@@ -43,12 +56,20 @@ export function createInquiry(
   return inquiry;
 }
 
-/** Adds a question (new Question identity) with its first version. Used for new and follow-up questions alike. */
+/**
+ * Adds a question (new Question identity) with its first version. When the
+ * inquiry already has a question, the new one is a follow-up, and choosing a
+ * follow-up is a human decision (ADR-0036 §2.7). The Question and its first
+ * version are written together or not at all.
+ */
 export function addQuestion(
   deps: TarkaDeps,
   input: { inquiryId: Ulid; text: string; origin: Origin },
 ): { question: Question; version: QuestionVersion } {
   must(deps, "Inquiry", input.inquiryId);
+  if (deps.store.list("Question").some((q) => q.inquiryId === input.inquiryId)) {
+    requireHumanDecision(input.origin, "adding a follow-up question");
+  }
   const createdAt = deps.now();
   const question = Question.parse({
     type: "Question",
@@ -66,8 +87,7 @@ export function addQuestion(
     origin: input.origin,
     createdAt,
   });
-  deps.store.append(question);
-  deps.store.append(version);
+  deps.store.appendAll([question, version]);
   return { question, version };
 }
 
@@ -79,15 +99,16 @@ export function questionVersions(deps: TarkaDeps, questionId: Ulid): QuestionVer
 }
 
 /**
- * Records a revised wording as the next version of the same question. Whether
- * a change is material is a human decision (materiality rules are OPEN); the
- * caller chooses between revising and adding a follow-up question.
+ * Records a revised wording as the next version of the same question.
+ * Revising rather than adding a follow-up is a human decision (ADR-0036
+ * §2.7); no materiality rule is applied (materiality is OPEN).
  */
 export function reviseQuestion(
   deps: TarkaDeps,
   input: { questionId: Ulid; text: string; origin: Origin },
 ): QuestionVersion {
   must(deps, "Question", input.questionId);
+  requireHumanDecision(input.origin, "revising a question");
   const latest = questionVersions(deps, input.questionId).at(-1);
   const version = QuestionVersion.parse({
     type: "QuestionVersion",
@@ -157,16 +178,12 @@ export function revisionsOf(deps: TarkaDeps, propositionId: Ulid): Proposition[]
   return deps.store.list("Proposition").filter((p) => p.revises === propositionId);
 }
 
-function withdrawnRoleIds(deps: TarkaDeps): Set<string> {
-  return new Set(deps.store.list("ClaimRoleWithdrawal").map((w) => w.claimRoleId));
-}
-
-/** Claim roles in an inquiry that have not been withdrawn. */
-export function activeClaimRoles(deps: TarkaDeps, inquiryId: Ulid): ClaimRole[] {
-  const withdrawn = withdrawnRoleIds(deps);
-  return deps.store
-    .list("ClaimRole")
-    .filter((r) => r.inquiryId === inquiryId && !withdrawn.has(r.id));
+/**
+ * All claim-role records for an inquiry. "Current" means recorded; it says
+ * nothing about acceptance, verification, eligibility or activation.
+ */
+export function currentClaimRoles(deps: TarkaDeps, inquiryId: Ulid): ClaimRole[] {
+  return deps.store.list("ClaimRole").filter((r) => r.inquiryId === inquiryId);
 }
 
 /** Marks a proposition as a claim evaluated in an inquiry. Same workspace only (DR-024). */
@@ -182,10 +199,10 @@ export function assignClaimRole(
       "the proposition and the inquiry belong to different workspaces",
     );
   }
-  if (activeClaimRoles(deps, inquiry.id).some((r) => r.propositionId === proposition.id)) {
+  if (currentClaimRoles(deps, inquiry.id).some((r) => r.propositionId === proposition.id)) {
     throw new TarkaRuleViolation(
-      "DUPLICATE_ACTIVE_CLAIM_ROLE",
-      "the proposition already has an active claim role in this inquiry",
+      "DUPLICATE_CLAIM_ROLE",
+      "the proposition already has a claim role in this inquiry",
     );
   }
   const role = ClaimRole.parse({
@@ -196,27 +213,6 @@ export function assignClaimRole(
   });
   deps.store.append(role);
   return role;
-}
-
-export function withdrawClaimRole(
-  deps: TarkaDeps,
-  input: { claimRoleId: Ulid; origin: Origin },
-): ClaimRoleWithdrawal {
-  must(deps, "ClaimRole", input.claimRoleId);
-  if (withdrawnRoleIds(deps).has(input.claimRoleId)) {
-    throw new TarkaRuleViolation(
-      "CLAIM_ROLE_NOT_ACTIVE",
-      "the claim role has already been withdrawn",
-    );
-  }
-  const withdrawal = ClaimRoleWithdrawal.parse({
-    type: "ClaimRoleWithdrawal",
-    id: deps.newId(),
-    createdAt: deps.now(),
-    ...input,
-  });
-  deps.store.append(withdrawal);
-  return withdrawal;
 }
 
 /**
@@ -289,7 +285,10 @@ export function createDefinition(
   return definition;
 }
 
-/** Definitions that apply in an inquiry: those scoped to it. Domain-scoped definitions are listed separately. */
+/**
+ * Definitions whose scope is this inquiry. Domain-scoped definitions are not
+ * included; no query for them exists yet.
+ */
 export function definitionsForInquiry(deps: TarkaDeps, inquiryId: Ulid): Definition[] {
   return deps.store
     .list("Definition")

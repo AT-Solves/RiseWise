@@ -7,6 +7,12 @@ import type { RecordOf, RecordType, TarkaRecord } from "./records.js";
  */
 export interface TarkaStore {
   append(record: TarkaRecord): void;
+  /**
+   * Appends several records as one unit: every record is validated and every
+   * ID checked (including against each other) before any is written. On
+   * failure nothing is written.
+   */
+  appendAll(records: readonly TarkaRecord[]): void;
   get<T extends RecordType>(type: T, id: Ulid): RecordOf<T> | undefined;
   /** All records of a type, in append order. */
   list<T extends RecordType>(type: T): readonly RecordOf<T>[];
@@ -22,9 +28,9 @@ export interface TarkaDeps {
 export type TarkaViolationCode =
   | "NOT_FOUND"
   | "WORKSPACE_MISMATCH"
-  | "DUPLICATE_ACTIVE_CLAIM_ROLE"
-  | "CLAIM_ROLE_NOT_ACTIVE"
-  | "INVALID_REVISION";
+  | "DUPLICATE_CLAIM_ROLE"
+  | "INVALID_REVISION"
+  | "HUMAN_DECISION_REQUIRED";
 
 /** A governance or integrity rule was violated. Nothing was recorded. */
 export class TarkaRuleViolation extends Error {

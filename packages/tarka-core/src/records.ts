@@ -5,7 +5,7 @@ import { z } from "zod";
  * M4B.1 reasoning records (DR-085 / ADR-0036). Every record is immutable and
  * appended once. Changes are new records: a revised proposition is a new
  * Proposition referencing its predecessor; a revised question is a new
- * QuestionVersion; a withdrawn claim role is a new withdrawal record.
+ * QuestionVersion.
  */
 
 /** Text a person or model wrote. Kept exactly as given: no trimming or normalisation. */
@@ -15,24 +15,27 @@ const ExactText = z
   .refine(isWellFormedText, { message: "text must contain only Unicode scalar values" });
 
 /**
- * Who or what produced a record (DR-077 P5-6: actor type and identity; for a
- * model, provider, model, version and prompt version). Recorded origin is
- * never replaced by later acceptance (Safeguard B).
+ * Who produced a record (ADR-0033 P5-6 and §9.1: actor type and identity;
+ * for model output, provider, model, version and prompt version).
+ *
+ * - `USER`: an authenticated human initiating the operation (AgentKind USER, DR-081 D5).
+ * - `LLM`: model-originated output (`origin: LLM`, DR-017 / ADR-0009 / ADR-0033).
+ *
+ * Origin is never acceptance: a USER origin does not accept, verify or
+ * activate anything (DR-077), and acceptance never replaces origin
+ * (Safeguard B). Not yet recorded for LLM proposals, because ADR-0033 §9
+ * leaves their schema and granularity open: input references, CorpusState
+ * and the content as made.
  */
 export const Origin = z.discriminatedUnion("actorType", [
-  z.strictObject({ actorType: z.literal("HUMAN"), agentId: Ulid }),
+  z.strictObject({ actorType: z.literal("USER"), agentId: Ulid }),
   z.strictObject({
-    actorType: z.literal("MODEL"),
+    actorType: z.literal("LLM"),
     agentId: Ulid,
     provider: NonEmptyString,
     model: NonEmptyString,
     modelVersion: NonEmptyString,
     promptVersion: NonEmptyString,
-  }),
-  z.strictObject({
-    actorType: z.literal("RULE"),
-    ruleId: NonEmptyString,
-    ruleVersion: NonEmptyString,
   }),
 ]);
 export type Origin = z.infer<typeof Origin>;
@@ -94,7 +97,11 @@ export const Proposition = z.strictObject({
 });
 export type Proposition = z.infer<typeof Proposition>;
 
-/** Marks a proposition as a claim evaluated in an inquiry (ADR-0036 §2.5). A role is not an acceptance. */
+/**
+ * Marks a proposition as a claim evaluated in an inquiry (ADR-0036 §2.5).
+ * A role is not an acceptance and does not make the proposition eligible or
+ * active for any reasoning use. ADR-0036 defines no claim-role lifecycle.
+ */
 export const ClaimRole = z.strictObject({
   type: z.literal("ClaimRole"),
   id: Ulid,
@@ -104,16 +111,6 @@ export const ClaimRole = z.strictObject({
   createdAt: Timestamp,
 });
 export type ClaimRole = z.infer<typeof ClaimRole>;
-
-/** Ends a claim role; the role record itself is never edited or deleted. */
-export const ClaimRoleWithdrawal = z.strictObject({
-  type: z.literal("ClaimRoleWithdrawal"),
-  id: Ulid,
-  claimRoleId: Ulid,
-  origin: Origin,
-  createdAt: Timestamp,
-});
-export type ClaimRoleWithdrawal = z.infer<typeof ClaimRoleWithdrawal>;
 
 /**
  * An epistemic kind attached to a proposition in an inquiry context
@@ -132,14 +129,23 @@ export const KindAssignment = z.strictObject({
 });
 export type KindAssignment = z.infer<typeof KindAssignment>;
 
-/** Where a definition applies (ADR-0036 §2.6). Never universal. */
+/**
+ * Where a definition applies (ADR-0036 §2.6). Never universal. A DOMAIN
+ * scope names the domain extension (ADR-0011). Extensions are versioned, but
+ * no extension-version identifier is defined yet, so the extension version a
+ * definition applies to is not recorded (known gap).
+ */
 export const DefinitionScope = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("INQUIRY"), inquiryId: Ulid }),
   z.strictObject({ kind: z.literal("DOMAIN"), extensionId: NonEmptyString }),
 ]);
 export type DefinitionScope = z.infer<typeof DefinitionScope>;
 
-/** A scoped, traceable definition. Its acceptance requirement is OPEN (ADR-0036 §2.6). */
+/**
+ * A scoped, traceable definition (ADR-0036 §2.6). Its acceptance requirement
+ * is OPEN. Optional anchoring to source text is not implemented yet: it
+ * depends on AnchorReference (ADR-0038).
+ */
 export const Definition = z.strictObject({
   type: z.literal("Definition"),
   id: Ulid,
@@ -158,7 +164,6 @@ export const TarkaRecord = z.discriminatedUnion("type", [
   QuestionVersion,
   Proposition,
   ClaimRole,
-  ClaimRoleWithdrawal,
   KindAssignment,
   Definition,
 ]);
