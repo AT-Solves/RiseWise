@@ -1,6 +1,6 @@
 # ADR-0033: LLM proposals, deterministic validation and non-LLM acceptance
 
-- **Status:** Accepted (2026-11-28) · **Supplemented by** ADR-0036, ADR-0037 (2026-11-30): Claim vs Statement, the acceptance schema and the identification of the reasoning context; ADR-0040 (2026-11-30): claim target-layer representation; P5-1 … P5-11 unchanged
+- **Status:** Accepted (2026-11-28) · **Supplemented by** ADR-0036, ADR-0037 (2026-11-30): Claim vs Statement, the acceptance schema and the identification of the reasoning context; ADR-0040 (2026-11-30): claim target-layer representation; P5-1 … P5-11 unchanged · **Clarified by** ADR-0042 (2026-11-30): "Required to record" (§6) and "Acceptance before recording" (§11, row 7) mean recording an *active* contradiction
 - **Decision Register:** DR-077
 - **Product owner decision:** P5 Product-Owner Decision Proposal, revision 3, explicitly approved (2026-11-28)
 - **Related:** DR-003, DR-014, DR-017 (ADR-0009), DR-019 (ADR-0010), DR-022, DR-023, DR-024, DR-056 (ADR-0019), DR-057 (ADR-0020), DR-060, DR-061, DR-067, DR-070, DR-071, DR-073 (ADR-0029), DR-074 (ADR-0030), DR-075 (ADR-0031), DR-076 (ADR-0032), PR-041, PR-043, PR-053, PR-055, PR-061, PR-070 … PR-074, PR-083, PR-170, PR-191, PR-210 … PR-213; source-model.md §6, §7, §8, §19, §22

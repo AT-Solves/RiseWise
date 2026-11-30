@@ -38,11 +38,11 @@
 
 ## Status summary
 
-Verified against the entries below (90 entries; every entry appears exactly once in the index).
+Verified against the entries below (91 entries; every entry appears exactly once in the index).
 
 | Status | Count | Entries |
 |---|---|---|
-| APPROVED | 60 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089, DR-090 |
+| APPROVED | 61 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089, DR-090, DR-091 |
 | OPEN | 10 | DR-009, DR-010, DR-032, DR-041, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
 | REVIEW_REQUIRED | 14 | DR-030, DR-031, DR-034, DR-035, DR-036, DR-037, DR-038, DR-039, DR-040, DR-044, DR-045, DR-046, DR-050, DR-051 |
 | BLOCKED | 1 | DR-033 |
@@ -51,7 +51,7 @@ Verified against the entries below (90 entries; every entry appears exactly once
 | RESOLVED | 3 | DR-006, DR-058, DR-059 |
 | SUPERSEDED | 0 | — |
 | REJECTED | 0 | — |
-| **Total** | **90** | |
+| **Total** | **91** | |
 
 ## Index
 
@@ -147,6 +147,7 @@ Verified against the entries below (90 entries; every entry appears exactly once
 | DR-088 | Tarka reasoning runs: ReasoningRun, StageRecord, Conclusion, uncertainty, what-if and challenge runs, interim status | PRODUCT, ARCHITECTURE, DATA | APPROVED |
 | DR-089 | Claim target layer for evidence gate G4: TargetLayerAssignment | ARCHITECTURE, DATA | APPROVED |
 | DR-090 | EvidenceRelationship: structural recording and inquiry-specific reasoning use | PRODUCT, ARCHITECTURE | APPROVED |
+| DR-091 | Contradiction: inactive recording before acceptance, basis and endpoints | PRODUCT, ARCHITECTURE | APPROVED |
 
 ---
 
@@ -1070,6 +1071,7 @@ Verified against the entries below (90 entries; every entry appears exactly once
 - **Note (2026-11-28):** P6, listed above as not decided, is now addressed by DR-079, which defines "otherwise eligible" in P5-10 for unsourced propositions; P5-10 is unchanged.
 - **Note (2026-11-30):** From the items listed as not decided in ADR-0033 §15, "Claim vs Statement" is now addressed by DR-085 (ADR-0036), and the acceptance schema and the identification of the reasoning context by DR-086 (ADR-0037). P5-1 … P5-11 and Safeguards A–C are unchanged; the other items remain not decided.
 
+- **Note (2026-11-30):** [DR-091](#dr-091--contradiction-inactive-recording-before-acceptance-basis-and-endpoints) (ADR-0042) records how two phrases in ADR-0033 are read for Contradiction: "Required to record" (§6) and "Acceptance before recording" (§11, row 7) mean recording as an *active* contradiction; an inactive, origin-identified proposal may be stored before acceptance and becomes active only through `CONTRADICTION` acceptance. This entry and ADR-0033 are otherwise unchanged.
 ---
 
 ### DR-078 — Interpretation semantics: source Interpretation records, the INTERPRETATION kind, attribution and LLM origin
@@ -1260,6 +1262,7 @@ Verified against the entries below (90 entries; every entry appears exactly once
 - **Reviewer:** product owner · **Review trigger:** M4B implementation; OQ-E13 decision
 
 - **Note (2026-11-30):** How the `EVIDENCE` endpoint of an `EvidenceRelationship` is established is now recorded by [DR-090](#dr-090--evidencerelationship-structural-recording-and-inquiry-specific-reasoning-use) (ADR-0041): recording requires existing endpoints in one workspace, an approved polarity and origin, but no `EVIDENCE` KindAssignment; `EVIDENCE` classification, acceptance and P6 eligibility are established per inquiry and operation when a reasoning operation relies on the relationship. This entry is otherwise unchanged.
+- **Note (2026-11-30):** Contradiction recording is detailed by [DR-091](#dr-091--contradiction-inactive-recording-before-acceptance-basis-and-endpoints) (ADR-0042): inactive recording before `CONTRADICTION` acceptance; required exact-text basis; two distinct endpoints in one workspace, kept in the supplied order; duplicates not rejected. This entry is otherwise unchanged.
 ---
 
 ### DR-088 — Tarka reasoning runs: ReasoningRun, StageRecord, Conclusion, uncertainty, what-if and challenge runs, interim status
@@ -1301,10 +1304,24 @@ Verified against the entries below (90 entries; every entry appears exactly once
 
 ---
 
+### DR-091 — Contradiction: inactive recording before acceptance, basis and endpoints
+`PRODUCT` `ARCHITECTURE` · **APPROVED** · 2026-11-30
+- **Decision (approved 2026-11-30; four M4B.3.4 interpretations):** (1) A `Contradiction` may be recorded as an inactive proposal by a USER or an LLM, with origin and provenance, before human acceptance; "Required to record" (ADR-0033 §6) and "Acceptance before recording" (ADR-0033 §11, row 7) mean recording as an *active* contradiction. It becomes active only when an accountable human accepts it under the existing `CONTRADICTION` use (DR-086); acceptance authorizes activation and establishes no truth, correctness or status. (2) The basis is required exact text with no predefined vocabulary, preserved exactly (never trimmed, normalised or interpreted), with no supporting-record references or additional input model. (3) The two endpoints must be different propositions; both exist in the same workspace (DR-024); there is no inquiry field (DR-085). (4) Endpoints are kept in the exact supplied order, never reordered or canonicalised; queries find a proposition in either position; duplicate contradictions between the same pair are not rejected. Detail: [ADR-0042](architecture/decisions/0042-contradiction-recording-basis-and-endpoints.md).
+- **Why:** ADR-0038 §2.5 and ADR-0037's record-targeted acceptance require a recorded Contradiction before acceptance, while two ADR-0033 phrases read literally as forbidding it; ADR-0038 left basis form, endpoint distinctness, order and duplicates unstated.
+- **Not decided:** enabling `CONTRADICTION` acceptance and activation; the effect of active contradictions on status (GAP-1b); trivial mechanical detection (OPEN); resolution; basis references to supporting records; deduplication.
+- **Sources:** product-owner approval (session, 2026-11-30; M4B.3.4 ambiguity report) · **Related:** DR-024, DR-077, DR-085, DR-086, DR-087, DR-090, ADR-0033, ADR-0036, ADR-0037, ADR-0038, ADR-0041, ADR-0042
+- **Allowed:** recording inactive, origin-identified Contradiction proposals meeting the endpoint and basis rules · **Not allowed:** treating a recorded Contradiction as active, accepted, true or status-affecting; altering the basis; identical endpoints; reordering endpoints; endpoints in different workspaces; reading this decision as enabling acceptance, detection or resolution
+- **Risk if ignored:** fabricated contradictions activated without review, or no auditable record of proposed contradictions
+- **Revisit if:** `CONTRADICTION` acceptance is enabled; status rules (GAP-1b) or mechanical detection are decided
+- **Reviewer:** product owner · **Review trigger:** M4B.3.4 Contradiction implementation; `CONTRADICTION` acceptance
+
+---
+
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-11-30 | DR-091 added and approved with ADR-0042: Contradiction recorded as an inactive proposal before `CONTRADICTION` acceptance (ADR-0033 "Required to record" / "Acceptance before recording" read as recording an active contradiction); required exact-text basis; distinct endpoints in one workspace, kept in supplied order; duplicates not rejected. Dated notes added to DR-077 and DR-087 (wording unchanged); ADR-0033 and ADR-0038 status lines cross-referenced. |
 | 2026-11-30 | DR-090 added and approved with ADR-0041: EvidenceRelationship structural recording (no `EVIDENCE` KindAssignment required; inactive) and inquiry-specific reasoning use (`EVIDENCE` classification, DR-077 acceptance and DR-079 eligibility per operation). Dated note added to DR-087 (wording unchanged); ADR-0038 status line cross-referenced. OQ-E13, OQ-E18, OQ-E19 unchanged. |
 | 2026-11-30 | DR-085 … DR-089 added and approved with ADR-0036 … ADR-0040 (M4A Tarka reasoning architecture): reasoning records; acceptance scope, uses and lifecycle; reasoning relationships; reasoning runs and interim status; claim target layer for G4. Dated notes added to DR-007, DR-074, DR-075, DR-077 and DR-079 (wording unchanged). OPEN and DEFERRED items preserved. |
 | 2026-11-30 | DR-084 added and approved: M3 clarifications — D1 blank pages create no Passage (`NO_CONTENT` kept at page level); D2 invisible OCR text creates no Passage; D3 collation records disclosed unmodified with FAIL/PARTIAL distinguishable, only `UNVERIFIED` derived, no new status; D4 exact matching kept, combining-sequence disclosure, grapheme boundaries `NOT_EVALUATED`. DR-083 unchanged. |
