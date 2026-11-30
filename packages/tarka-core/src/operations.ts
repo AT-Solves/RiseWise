@@ -23,8 +23,11 @@ import { type TarkaDeps, TarkaRuleViolation } from "./store.js";
  */
 
 /**
- * ADR-0036 §2.7: revising a question versus adding a follow-up is a recorded
- * human decision. Only a USER origin may make it; an LLM cannot.
+ * A human owns the research objective and its questions (ADR-0033 §13: the
+ * user asks the question; ADR-0036 §2.7: revision versus follow-up is a
+ * recorded human decision). Only a USER origin may create an inquiry, pose a
+ * question or revise one; an LLM cannot. LLM suggestions stay outside the
+ * record store until a user poses them. A USER origin is not acceptance.
  */
 function requireHumanDecision(origin: Origin, decision: string): void {
   if (origin.actorType !== "USER") {
@@ -42,10 +45,12 @@ function must<T extends RecordType>(deps: TarkaDeps, type: T, id: Ulid): RecordO
   return record;
 }
 
+/** Records a research objective. Setting the objective is a human decision. */
 export function createInquiry(
   deps: TarkaDeps,
   input: { workspaceId: Ulid; objective: string; origin: Origin },
 ): Inquiry {
+  requireHumanDecision(input.origin, "setting a research objective");
   const inquiry = Inquiry.parse({
     type: "Inquiry",
     id: deps.newId(),
@@ -57,19 +62,16 @@ export function createInquiry(
 }
 
 /**
- * Adds a question (new Question identity) with its first version. When the
- * inquiry already has a question, the new one is a follow-up, and choosing a
- * follow-up is a human decision (ADR-0036 §2.7). The Question and its first
- * version are written together or not at all.
+ * Adds a question (new Question identity) with its first version, for the
+ * first question and follow-ups alike. Posing a question is a human decision.
+ * The Question and its first version are written together or not at all.
  */
 export function addQuestion(
   deps: TarkaDeps,
   input: { inquiryId: Ulid; text: string; origin: Origin },
 ): { question: Question; version: QuestionVersion } {
   must(deps, "Inquiry", input.inquiryId);
-  if (deps.store.list("Question").some((q) => q.inquiryId === input.inquiryId)) {
-    requireHumanDecision(input.origin, "adding a follow-up question");
-  }
+  requireHumanDecision(input.origin, "posing a question");
   const createdAt = deps.now();
   const question = Question.parse({
     type: "Question",

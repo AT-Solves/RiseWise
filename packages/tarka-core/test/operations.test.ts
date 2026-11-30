@@ -121,12 +121,41 @@ describe("Inquiry and Question", () => {
     expect(deps.store.list("Question")).toHaveLength(1);
   });
 
-  it("treats a question in another inquiry as unrelated when deciding whether a question is a follow-up", () => {
+  it("rejects an LLM-originated first question: posing a question is a human decision", () => {
     const { deps, inquiry } = setup();
-    const other = createInquiry(deps, { workspaceId: WS_A, objective: "Other", origin: USER });
-    addQuestion(deps, { inquiryId: other.id, text: "Elsewhere?", origin: USER });
-    const { version } = addQuestion(deps, { inquiryId: inquiry.id, text: "When?", origin: LLM });
-    expect(version.origin).toEqual(LLM);
+    const before = deps.store.size;
+    expectViolation(
+      () => addQuestion(deps, { inquiryId: inquiry.id, text: "When?", origin: LLM }),
+      "HUMAN_DECISION_REQUIRED",
+    );
+    expect(deps.store.size).toBe(before);
+    expect(deps.store.list("Question")).toEqual([]);
+    expect(deps.store.list("QuestionVersion")).toEqual([]);
+  });
+
+  it("rejects an LLM-originated inquiry: setting the research objective is a human decision", () => {
+    const deps = testDeps();
+    expectViolation(
+      () =>
+        createInquiry(deps, { workspaceId: WS_A, objective: "Suggested objective", origin: LLM }),
+      "HUMAN_DECISION_REQUIRED",
+    );
+    expect(deps.store.size).toBe(0);
+  });
+
+  it("records the USER origin on inquiries, questions and question versions", () => {
+    const { deps, inquiry } = setup();
+    const { question, version } = addQuestion(deps, {
+      inquiryId: inquiry.id,
+      text: "When?",
+      origin: USER,
+    });
+    const v2 = reviseQuestion(deps, {
+      questionId: question.id,
+      text: "When exactly?",
+      origin: USER,
+    });
+    for (const r of [inquiry, question, version, v2]) expect(r.origin).toEqual(USER);
   });
 
   it("rejects questions for unknown inquiries and revisions of unknown questions, recording nothing", () => {
