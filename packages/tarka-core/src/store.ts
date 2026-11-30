@@ -37,7 +37,8 @@ export type TarkaViolationCode =
   | "SCOPE_MISMATCH"
   | "INVALID_TRANSITION"
   | "PRINCIPAL_MISMATCH"
-  | "INFERENCE_CYCLE";
+  | "INFERENCE_CYCLE"
+  | "IDENTICAL_ENDPOINTS";
 
 /** A governance or integrity rule was violated. Nothing was recorded. */
 export class TarkaRuleViolation extends Error {

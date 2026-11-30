@@ -328,6 +328,35 @@ export const Inference = z.strictObject({
 });
 export type Inference = z.infer<typeof Inference>;
 
+/**
+ * Two propositions recorded as conflicting (ADR-0038 §2.5, R7; DR-091 /
+ * ADR-0042). It is an inactive proposal by a USER or an LLM until an
+ * accountable human accepts it under `CONTRADICTION` (ADR-0037), which is not
+ * enabled; acceptance would authorize activation only. A Contradiction never
+ * establishes which side is true, never makes either proposition false or
+ * rejected, never implies mutual exclusivity, and never changes a kind,
+ * eligibility or status.
+ *
+ * The two endpoints are distinct, kept in the exact supplied order (the order
+ * carries no meaning), and have no inquiry field. The basis is required exact
+ * text with no vocabulary, preserved exactly. Contradiction is not an
+ * Inference: no acyclicity rule applies.
+ */
+export const Contradiction = z
+  .strictObject({
+    type: z.literal("Contradiction"),
+    id: Ulid,
+    propositionIds: z.tuple([Ulid, Ulid]),
+    basis: ExactText,
+    origin: Origin,
+    createdAt: Timestamp,
+  })
+  .refine((c) => c.propositionIds[0] !== c.propositionIds[1], {
+    message: "a contradiction needs two different propositions",
+    path: ["propositionIds"],
+  });
+export type Contradiction = z.infer<typeof Contradiction>;
+
 export const TarkaRecord = z.discriminatedUnion("type", [
   Inquiry,
   Question,
@@ -340,6 +369,7 @@ export const TarkaRecord = z.discriminatedUnion("type", [
   AnchorReference,
   EvidenceRelationship,
   Inference,
+  Contradiction,
 ]);
 export type TarkaRecord = z.infer<typeof TarkaRecord>;
 export type RecordType = TarkaRecord["type"];

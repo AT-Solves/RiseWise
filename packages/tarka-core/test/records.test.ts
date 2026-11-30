@@ -6,6 +6,7 @@ import {
   AcceptanceUse,
   AnchorReference,
   ClaimRole,
+  Contradiction,
   Definition,
   EpistemicKind,
   EvidenceRelationship,
@@ -92,6 +93,12 @@ const VALID_RECORDS = {
     derivedPropositionId: ulid(4),
     method: "natural-language step",
   },
+  Contradiction: {
+    ...base,
+    type: "Contradiction",
+    propositionIds: [ulid(2), ulid(3)],
+    basis: "They give different years.",
+  },
 } as const;
 
 const SCHEMAS = {
@@ -106,6 +113,7 @@ const SCHEMAS = {
   AnchorReference,
   EvidenceRelationship,
   Inference,
+  Contradiction,
 } as const;
 
 describe("record schemas", () => {
