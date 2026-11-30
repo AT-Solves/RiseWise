@@ -1,6 +1,6 @@
 # ADR-0038: Tarka reasoning relationships — AnchorReference, EvidenceRelationship, Inference, Contradiction, Argument and Counterargument
 
-- **Status:** Accepted (2026-11-30)
+- **Status:** Accepted (2026-11-30) · **Refined by** ADR-0041 (2026-11-30): how the `EVIDENCE` endpoint of an `EvidenceRelationship` is established — structural recording versus inquiry-specific reasoning use
 - **Decision Register:** DR-087
 - **Product owner decision:** M4A dispositions T3, T4, T5, T9 (Argument and Counterargument), A2 (option a) and A4, approved for recording (2026-11-30)
 - **Reference study:** [`../tarka-reasoning-architecture.md`](../tarka-reasoning-architecture.md) §4, §5, §9, §10

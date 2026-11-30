@@ -38,11 +38,11 @@
 
 ## Status summary
 
-Verified against the entries below (89 entries; every entry appears exactly once in the index).
+Verified against the entries below (90 entries; every entry appears exactly once in the index).
 
 | Status | Count | Entries |
 |---|---|---|
-| APPROVED | 59 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089 |
+| APPROVED | 60 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089, DR-090 |
 | OPEN | 10 | DR-009, DR-010, DR-032, DR-041, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
 | REVIEW_REQUIRED | 14 | DR-030, DR-031, DR-034, DR-035, DR-036, DR-037, DR-038, DR-039, DR-040, DR-044, DR-045, DR-046, DR-050, DR-051 |
 | BLOCKED | 1 | DR-033 |
@@ -51,7 +51,7 @@ Verified against the entries below (89 entries; every entry appears exactly once
 | RESOLVED | 3 | DR-006, DR-058, DR-059 |
 | SUPERSEDED | 0 | — |
 | REJECTED | 0 | — |
-| **Total** | **89** | |
+| **Total** | **90** | |
 
 ## Index
 
@@ -146,6 +146,7 @@ Verified against the entries below (89 entries; every entry appears exactly once
 | DR-087 | Tarka reasoning relationships: AnchorReference, EvidenceRelationship, Inference, Contradiction, Argument and Counterargument | PRODUCT, ARCHITECTURE, DATA | APPROVED |
 | DR-088 | Tarka reasoning runs: ReasoningRun, StageRecord, Conclusion, uncertainty, what-if and challenge runs, interim status | PRODUCT, ARCHITECTURE, DATA | APPROVED |
 | DR-089 | Claim target layer for evidence gate G4: TargetLayerAssignment | ARCHITECTURE, DATA | APPROVED |
+| DR-090 | EvidenceRelationship: structural recording and inquiry-specific reasoning use | PRODUCT, ARCHITECTURE | APPROVED |
 
 ---
 
@@ -1258,6 +1259,7 @@ Verified against the entries below (89 entries; every entry appears exactly once
 - **Revisit if:** OQ-E13 is decided; status rules are decided; Argument / Counterargument acceptance is decided
 - **Reviewer:** product owner · **Review trigger:** M4B implementation; OQ-E13 decision
 
+- **Note (2026-11-30):** How the `EVIDENCE` endpoint of an `EvidenceRelationship` is established is now recorded by [DR-090](#dr-090--evidencerelationship-structural-recording-and-inquiry-specific-reasoning-use) (ADR-0041): recording requires existing endpoints in one workspace, an approved polarity and origin, but no `EVIDENCE` KindAssignment; `EVIDENCE` classification, acceptance and P6 eligibility are established per inquiry and operation when a reasoning operation relies on the relationship. This entry is otherwise unchanged.
 ---
 
 ### DR-088 — Tarka reasoning runs: ReasoningRun, StageRecord, Conclusion, uncertainty, what-if and challenge runs, interim status
@@ -1286,10 +1288,24 @@ Verified against the entries below (89 entries; every entry appears exactly once
 
 ---
 
+### DR-090 — EvidenceRelationship: structural recording and inquiry-specific reasoning use
+`PRODUCT` `ARCHITECTURE` · **APPROVED** · 2026-11-30
+- **Decision (approved 2026-11-30; two-stage EvidenceRelationship policy):** (Stage 1) An `EvidenceRelationship` may be recorded when both proposition endpoints exist, both belong to the same workspace (DR-024), its polarity is `SUPPORTS` or `CONTRADICTS` (DR-087), and its origin and provenance are recorded. Recording does not require an `EVIDENCE` KindAssignment and implies no acceptance, verification, eligibility, truth, sufficiency or status change; the record is inactive (DR-077). (Stage 2) A reasoning operation may rely on the relationship as an eligible basis only if, for that operation's exact context, the source proposition has an `EVIDENCE` KindAssignment in the operation's inquiry whose consumption meets the kind-acceptance requirements (DR-077 P5-9; DR-086 `KIND_ASSIGNMENT`), the relationship is accepted as DR-077 / DR-086 require (`EVIDENCE_RELATIONSHIP`, plus `PARAPHRASE_FAITHFULNESS` for a paraphrased endpoint), and DR-079 grounding and eligibility are satisfied, including DR-087's pending-check rule (OQ-E13). Otherwise it is not an eligible basis for that operation and remains recorded and visible. Structurally invalid, recorded-but-not-eligible, not-currently-eligible and eligible are distinct outcomes. An `EVIDENCE` kind never makes a relationship eligible by itself or its source proposition true; `SUPPORTS` is not `SUPPORTED` and `CONTRADICTS` is not false. Detail: [ADR-0041](architecture/decisions/0041-evidence-relationship-recording-and-inquiry-specific-use.md).
+- **Why:** ADR-0038 did not say how or when the `EVIDENCE` endpoint is established; kinds are inquiry-specific KindAssignments (DR-085) and asserted, not gated (DR-074), while the relationship has no inquiry context.
+- **Not decided:** kind exclusivity, including whether a coexisting non-`EVIDENCE` kind affects Stage 2; further structural constraints (for example self-relationships, or whether the target must hold a claim role); whether an unreviewed paraphrase counts as a P6 direct-source basis (OPEN, DR-087); the run representation of Stage 2 results (DR-088); status rules (PR-044, PR-093); sufficiency; independence; OQ-E13, OQ-E18, OQ-E19; polarity values beyond `SUPPORTS` / `CONTRADICTS`.
+- **Sources:** product-owner approval (session, 2026-11-30; M4B.3.1 report gap) · **Related:** DR-003, DR-022, DR-024, DR-070, DR-074, DR-076, DR-077, DR-079, DR-085 … DR-088, ADR-0030, ADR-0033, ADR-0035 … ADR-0039, ADR-0041
+- **Allowed:** recording inactive evidence relationships that meet the Stage 1 constraints; treating a relationship as an eligible basis only when every Stage 2 condition is established for the operation · **Not allowed:** requiring an `EVIDENCE` KindAssignment to record a relationship; treating a recorded relationship as accepted, verified, eligible, true or sufficient; treating an `EVIDENCE` kind as making a relationship eligible or its source true; storing eligibility on the relationship; status changes from recording or polarity; reading this decision as resolving any item under *Not decided*
+- **Risk if ignored:** relationships gated on an arbitrary inquiry, or evidence laundered into reasoning through recording alone
+- **Revisit if:** kind exclusivity, status rules or OQ-E13 are decided; reasoning-run representation of eligibility is designed
+- **Reviewer:** product owner · **Review trigger:** M4B.3.2 EvidenceRelationship implementation; M4B.4 reasoning runs
+
+---
+
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-11-30 | DR-090 added and approved with ADR-0041: EvidenceRelationship structural recording (no `EVIDENCE` KindAssignment required; inactive) and inquiry-specific reasoning use (`EVIDENCE` classification, DR-077 acceptance and DR-079 eligibility per operation). Dated note added to DR-087 (wording unchanged); ADR-0038 status line cross-referenced. OQ-E13, OQ-E18, OQ-E19 unchanged. |
 | 2026-11-30 | DR-085 … DR-089 added and approved with ADR-0036 … ADR-0040 (M4A Tarka reasoning architecture): reasoning records; acceptance scope, uses and lifecycle; reasoning relationships; reasoning runs and interim status; claim target layer for G4. Dated notes added to DR-007, DR-074, DR-075, DR-077 and DR-079 (wording unchanged). OPEN and DEFERRED items preserved. |
 | 2026-11-30 | DR-084 added and approved: M3 clarifications — D1 blank pages create no Passage (`NO_CONTENT` kept at page level); D2 invisible OCR text creates no Passage; D3 collation records disclosed unmodified with FAIL/PARTIAL distinguishable, only `UNVERIFIED` derived, no new status; D4 exact matching kept, combining-sequence disclosure, grapheme boundaries `NOT_EVALUATED`. DR-083 unchanged. |
 | 2026-11-30 | DR-083 added and approved: M3 decisions P1 (PDF text as `Passage.original`, snapshot UNVERIFIED), P2 (modified: existing DR-077/DR-079 rules apply; no PDF-specific restriction), P3 (PDF page index is physical provenance, not a Locus), P4 (`pdf.page@1` physical page segmentation, with conditions), P5 (exact run concatenation; layout kept separately), P6 (exact, workspace-scoped search; normalised search deferred). OQ-V03 remains open. |

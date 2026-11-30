@@ -46,3 +46,4 @@ ADR-0001 … 0011 were accepted with the RiseWise Knowledge Source Model v0.1 ([
 | [0038](0038-tarka-reasoning-relationships.md) | Tarka reasoning relationships: AnchorReference, EvidenceRelationship, Inference, Contradiction, Argument and Counterargument | Accepted |
 | [0039](0039-tarka-reasoning-runs.md) | Tarka reasoning runs: ReasoningRun, StageRecord, Conclusion, uncertainty, what-if and challenge runs, interim status | Accepted |
 | [0040](0040-claim-target-layer-for-evidence-gate-g4.md) | Claim target layer for evidence gate G4: TargetLayerAssignment | Accepted |
+| [0041](0041-evidence-relationship-recording-and-inquiry-specific-use.md) | EvidenceRelationship: structural recording and inquiry-specific reasoning use (refines 0038) | Accepted |
