@@ -3,7 +3,9 @@ import type { RecordOf, RecordType, TarkaRecord } from "./records.js";
 
 /**
  * Append-only record store port. Implementations must never update or delete
- * a record, and must reject a second record with an existing ID.
+ * a record, and must reject a second record with an existing ID. Every
+ * implementation must pass the shared contract suite
+ * (`packages/tarka-core/test/store-contract.ts`), including batch atomicity.
  */
 export interface TarkaStore {
   append(record: TarkaRecord): void;
@@ -30,7 +32,11 @@ export type TarkaViolationCode =
   | "WORKSPACE_MISMATCH"
   | "DUPLICATE_CLAIM_ROLE"
   | "INVALID_REVISION"
-  | "HUMAN_DECISION_REQUIRED";
+  | "HUMAN_DECISION_REQUIRED"
+  | "USE_NOT_ENABLED"
+  | "SCOPE_MISMATCH"
+  | "INVALID_TRANSITION"
+  | "PRINCIPAL_MISMATCH";
 
 /** A governance or integrity rule was violated. Nothing was recorded. */
 export class TarkaRuleViolation extends Error {

@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  Acceptance,
+  AcceptanceUse,
   ClaimRole,
   Definition,
   EpistemicKind,
@@ -40,6 +42,21 @@ const VALID_RECORDS = {
     content: "c",
     scope: { kind: "INQUIRY", inquiryId: ulid(2) },
   },
+  Acceptance: {
+    type: "Acceptance",
+    id: ulid(1),
+    scope: {
+      inquiryId: ulid(2),
+      questionId: ulid(3),
+      questionVersionId: ulid(4),
+      use: "KIND_ASSIGNMENT",
+      target: { type: "KindAssignment", id: ulid(5) },
+    },
+    principal: USER,
+    decision: "ACCEPT",
+    advisoryMaterialShown: [],
+    createdAt: at,
+  },
 } as const;
 
 const SCHEMAS = {
@@ -50,6 +67,7 @@ const SCHEMAS = {
   ClaimRole,
   KindAssignment,
   Definition,
+  Acceptance,
 } as const;
 
 describe("record schemas", () => {
@@ -142,7 +160,7 @@ describe("record schemas", () => {
   });
 
   it("does not define withdrawal, acceptance or other unapproved record types", () => {
-    for (const type of ["ClaimRoleWithdrawal", "Acceptance", "DefinitionApplication"]) {
+    for (const type of ["ClaimRoleWithdrawal", "DefinitionApplication", "Approval"]) {
       expect(TarkaRecord.safeParse({ ...base, type, claimRoleId: ulid(2) }).success).toBe(false);
     }
   });
@@ -173,5 +191,97 @@ describe("test helper", () => {
     const ids = Array.from({ length: 2000 }, (_, i) => ulid(i));
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(id).toMatch(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+  });
+});
+
+describe("acceptance schema", () => {
+  const event = VALID_RECORDS.Acceptance;
+
+  it("lists exactly the seven approved uses, and only KIND_ASSIGNMENT is recordable in this slice", () => {
+    expect(AcceptanceUse.options).toEqual([
+      "PREMISE",
+      "ASSUMPTION",
+      "EVIDENCE_RELATIONSHIP",
+      "INFERENCE",
+      "CONTRADICTION",
+      "KIND_ASSIGNMENT",
+      "PARAPHRASE_FAITHFULNESS",
+    ]);
+    for (const use of AcceptanceUse.options.filter((u) => u !== "KIND_ASSIGNMENT")) {
+      expect(Acceptance.safeParse({ ...event, scope: { ...event.scope, use } }).success, use).toBe(
+        false,
+      );
+    }
+    for (const use of ["DEFINITION", "CLAIM_ROLE", "ARGUMENT", "COUNTERARGUMENT", "TARGET_LAYER"]) {
+      expect(AcceptanceUse.safeParse(use).success, use).toBe(false);
+    }
+  });
+
+  it("requires a USER principal; an LLM can never be a principal", () => {
+    const llm = {
+      actorType: "LLM",
+      agentId: ulid(9),
+      provider: "p",
+      model: "m",
+      modelVersion: "1",
+      promptVersion: "1",
+    };
+    expect(Acceptance.safeParse({ ...event, principal: llm }).success).toBe(false);
+    expect(
+      Acceptance.safeParse({ ...event, principal: { actorType: "RULE", agentId: ulid(9) } })
+        .success,
+    ).toBe(false);
+  });
+
+  it("requires every structured scope field, including the question version", () => {
+    for (const field of ["inquiryId", "questionId", "questionVersionId", "use", "target"]) {
+      const scope: Record<string, unknown> = { ...event.scope };
+      delete scope[field];
+      expect(Acceptance.safeParse({ ...event, scope }).success, field).toBe(false);
+    }
+    expect(Acceptance.safeParse({ ...event, scope: "the kind in this inquiry" }).success).toBe(
+      false,
+    );
+    expect(
+      Acceptance.safeParse({
+        ...event,
+        scope: { ...event.scope, target: { type: "Proposition", id: ulid(5) } },
+      }).success,
+    ).toBe(false);
+    expect(
+      Acceptance.safeParse({ ...event, scope: { ...event.scope, operation: ulid(6) } }).success,
+    ).toBe(false);
+  });
+
+  it("requires WITHDRAW to reference an ACCEPT, and forbids a reference on ACCEPT or REJECT", () => {
+    expect(Acceptance.safeParse({ ...event, decision: "WITHDRAW" }).success).toBe(false);
+    expect(
+      Acceptance.safeParse({ ...event, decision: "WITHDRAW", withdraws: ulid(7) }).success,
+    ).toBe(true);
+    expect(Acceptance.safeParse({ ...event, decision: "ACCEPT", withdraws: ulid(7) }).success).toBe(
+      false,
+    );
+    expect(Acceptance.safeParse({ ...event, decision: "REJECT", withdraws: ulid(7) }).success).toBe(
+      false,
+    );
+    expect(Acceptance.safeParse({ ...event, decision: "VERIFY" }).success).toBe(false);
+  });
+
+  it("records advisory material shown as empty, since no advisory record exists yet", () => {
+    expect(
+      Acceptance.safeParse({
+        ...event,
+        advisoryMaterialShown: [{ type: "Assessment", id: ulid(8) }],
+      }).success,
+    ).toBe(false);
+    const { advisoryMaterialShown: _a, ...noAdvisory } = event;
+    expect(Acceptance.safeParse(noAdvisory).success).toBe(false);
+  });
+
+  it("allows a display note but keeps it outside the scope", () => {
+    expect(Acceptance.safeParse({ ...event, note: "looks right" }).success).toBe(true);
+    expect(Acceptance.safeParse({ ...event, scope: { ...event.scope, note: "x" } }).success).toBe(
+      false,
+    );
   });
 });

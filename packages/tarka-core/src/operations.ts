@@ -1,4 +1,5 @@
 import type { Ulid } from "@risewise/core";
+import { must, requireHumanDecision } from "./guards.js";
 import {
   ClaimRole,
   Definition,
@@ -10,8 +11,6 @@ import {
   Proposition,
   Question,
   QuestionVersion,
-  type RecordOf,
-  type RecordType,
 } from "./records.js";
 import { type TarkaDeps, TarkaRuleViolation } from "./store.js";
 
@@ -21,29 +20,6 @@ import { type TarkaDeps, TarkaRuleViolation } from "./store.js";
  * record, and none assigns a status, accepts, verifies or activates anything,
  * or decides materiality. A record's origin is never treated as acceptance.
  */
-
-/**
- * A human owns the research objective and its questions (ADR-0033 §13: the
- * user asks the question; ADR-0036 §2.7: revision versus follow-up is a
- * recorded human decision). Only a USER origin may create an inquiry, pose a
- * question or revise one; an LLM cannot. LLM suggestions stay outside the
- * record store until a user poses them. A USER origin is not acceptance.
- */
-function requireHumanDecision(origin: Origin, decision: string): void {
-  if (origin.actorType !== "USER") {
-    throw new TarkaRuleViolation(
-      "HUMAN_DECISION_REQUIRED",
-      `${decision} is a recorded human decision and needs a USER origin`,
-    );
-  }
-}
-
-function must<T extends RecordType>(deps: TarkaDeps, type: T, id: Ulid): RecordOf<T> {
-  const record = deps.store.get(type, id);
-  if (record === undefined)
-    throw new TarkaRuleViolation("NOT_FOUND", `${type} ${id} does not exist`);
-  return record;
-}
 
 /** Records a research objective. Setting the objective is a human decision. */
 export function createInquiry(

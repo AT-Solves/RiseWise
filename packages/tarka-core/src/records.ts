@@ -1,4 +1,4 @@
-import { isWellFormedText, NonEmptyString, Timestamp, Ulid } from "@risewise/core";
+import { EntityRef, isWellFormedText, NonEmptyString, Timestamp, Ulid } from "@risewise/core";
 import { z } from "zod";
 
 /*
@@ -158,6 +158,88 @@ export const Definition = z.strictObject({
 });
 export type Definition = z.infer<typeof Definition>;
 
+/** The seven approved acceptance uses (DR-086 / ADR-0037 §2.2). Uses are not kinds, statuses or roles. */
+export const AcceptanceUse = z.enum([
+  "PREMISE",
+  "ASSUMPTION",
+  "EVIDENCE_RELATIONSHIP",
+  "INFERENCE",
+  "CONTRADICTION",
+  "KIND_ASSIGNMENT",
+  "PARAPHRASE_FAITHFULNESS",
+]);
+export type AcceptanceUse = z.infer<typeof AcceptanceUse>;
+
+/** Uses that can be recorded in this slice (M4B.2). The other six are not enabled yet. */
+export const ENABLED_ACCEPTANCE_USES = [
+  "KIND_ASSIGNMENT",
+] as const satisfies readonly AcceptanceUse[];
+
+export const AcceptanceDecision = z.enum(["ACCEPT", "REJECT", "WITHDRAW"]);
+export type AcceptanceDecision = z.infer<typeof AcceptanceDecision>;
+
+/**
+ * The accountable human principal (ADR-0037 §2.5). Only a USER can be a
+ * principal: no model, rule or workflow can produce an acceptance (DR-077).
+ * The principal is recorded separately from the target record's origin.
+ */
+export const AcceptancePrincipal = z.strictObject({ actorType: z.literal("USER"), agentId: Ulid });
+export type AcceptancePrincipal = z.infer<typeof AcceptancePrincipal>;
+
+/**
+ * Structured acceptance scope (ADR-0037 §2.1). Every field is compared
+ * exactly; free text never defines scope.
+ *
+ * - The Question identity and version are always recorded and always part
+ *   of the scope here, so an acceptance is never reused across questions or
+ *   question versions. ADR-0037 §2.4 permits reuse of an Inquiry-scoped
+ *   acceptance across related questions only when the use is "genuinely
+ *   identical"; that judgment is not implemented.
+ * - The target is the exact record identifier; records are immutable, so the
+ *   identifier fixes the version.
+ * - Only KIND_ASSIGNMENT targeting a KindAssignment is enabled in this slice.
+ * - The optional operation limit (a relationship or inference) is not yet
+ *   representable: those records do not exist until M4B.3.
+ */
+export const AcceptanceScope = z.strictObject({
+  inquiryId: Ulid,
+  questionId: Ulid,
+  questionVersionId: Ulid,
+  use: z.literal("KIND_ASSIGNMENT"),
+  target: z.strictObject({ type: z.literal("KindAssignment"), id: Ulid }),
+});
+export type AcceptanceScope = z.infer<typeof AcceptanceScope>;
+
+/**
+ * One append-only acceptance event (ADR-0037 §2.3). ACCEPT authorizes the use
+ * in scope; REJECT records that the proposed use was not accepted; WITHDRAW
+ * withdraws a previously granted ACCEPT, which it references. No event
+ * establishes truth, support, evidential sufficiency or a status.
+ *
+ * Provenance: the decision time (`createdAt`) and the advisory material shown
+ * (DR-077 P5-5). No advisory-material record exists yet and there is no LLM
+ * integration, so the list must be empty: it records that none was shown.
+ */
+export const Acceptance = z
+  .strictObject({
+    type: z.literal("Acceptance"),
+    id: Ulid,
+    scope: AcceptanceScope,
+    principal: AcceptancePrincipal,
+    decision: AcceptanceDecision,
+    /** The ACCEPT event this WITHDRAW withdraws; present only on WITHDRAW. */
+    withdraws: Ulid.optional(),
+    advisoryMaterialShown: z.array(EntityRef).length(0),
+    /** Display only; never part of the scope. */
+    note: ExactText.optional(),
+    createdAt: Timestamp,
+  })
+  .refine((a) => (a.decision === "WITHDRAW") === (a.withdraws !== undefined), {
+    message: "a WITHDRAW must reference the ACCEPT it withdraws, and only a WITHDRAW may",
+    path: ["withdraws"],
+  });
+export type Acceptance = z.infer<typeof Acceptance>;
+
 export const TarkaRecord = z.discriminatedUnion("type", [
   Inquiry,
   Question,
@@ -166,6 +248,7 @@ export const TarkaRecord = z.discriminatedUnion("type", [
   ClaimRole,
   KindAssignment,
   Definition,
+  Acceptance,
 ]);
 export type TarkaRecord = z.infer<typeof TarkaRecord>;
 export type RecordType = TarkaRecord["type"];
