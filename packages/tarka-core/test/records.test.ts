@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   Acceptance,
   AcceptanceUse,
+  AnchorReference,
   ClaimRole,
   Definition,
   EpistemicKind,
@@ -57,6 +58,24 @@ const VALID_RECORDS = {
     advisoryMaterialShown: [],
     createdAt: at,
   },
+  AnchorReference: {
+    ...base,
+    type: "AnchorReference",
+    propositionId: ulid(2),
+    anchor: {
+      snapshotId: ulid(3),
+      segments: [
+        {
+          passageId: ulid(4),
+          contentHash: "a".repeat(64),
+          span: { start: 0, end: 1 },
+          quotedTextHash: "b".repeat(64),
+        },
+      ],
+      joins: [],
+    },
+    mode: "VERBATIM",
+  },
 } as const;
 
 const SCHEMAS = {
@@ -68,6 +87,7 @@ const SCHEMAS = {
   KindAssignment,
   Definition,
   Acceptance,
+  AnchorReference,
 } as const;
 
 describe("record schemas", () => {

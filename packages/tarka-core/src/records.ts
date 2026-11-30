@@ -1,4 +1,11 @@
-import { EntityRef, isWellFormedText, NonEmptyString, Timestamp, Ulid } from "@risewise/core";
+import {
+  EntityRef,
+  EvidenceAnchor,
+  isWellFormedText,
+  NonEmptyString,
+  Timestamp,
+  Ulid,
+} from "@risewise/core";
 import { z } from "zod";
 
 /*
@@ -240,6 +247,31 @@ export const Acceptance = z
   });
 export type Acceptance = z.infer<typeof Acceptance>;
 
+/** How a proposition relates to its anchored text (ADR-0038 §2.2). */
+export const AnchorMode = z.enum(["VERBATIM", "PARAPHRASE"]);
+export type AnchorMode = z.infer<typeof AnchorMode>;
+
+/**
+ * A durable relationship between a Proposition and an EvidenceAnchor
+ * (ADR-0038 §2.2, R2), with its own origin. The EvidenceAnchor is the M1
+ * value object (ADR-0022, ADR-0023), held exactly as given.
+ *
+ * Recording an anchor reference validates nothing and activates nothing: its
+ * checks are evaluated separately, and it never establishes truth, support,
+ * evidential sufficiency, eligibility, authorship or authority. An LLM may
+ * propose one (DR-077); it is an inactive proposal.
+ */
+export const AnchorReference = z.strictObject({
+  type: z.literal("AnchorReference"),
+  id: Ulid,
+  propositionId: Ulid,
+  anchor: EvidenceAnchor,
+  mode: AnchorMode,
+  origin: Origin,
+  createdAt: Timestamp,
+});
+export type AnchorReference = z.infer<typeof AnchorReference>;
+
 export const TarkaRecord = z.discriminatedUnion("type", [
   Inquiry,
   Question,
@@ -249,6 +281,7 @@ export const TarkaRecord = z.discriminatedUnion("type", [
   KindAssignment,
   Definition,
   Acceptance,
+  AnchorReference,
 ]);
 export type TarkaRecord = z.infer<typeof TarkaRecord>;
 export type RecordType = TarkaRecord["type"];
