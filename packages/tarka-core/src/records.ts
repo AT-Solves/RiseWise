@@ -509,9 +509,24 @@ export type BasisCondition = z.infer<typeof BasisCondition>;
  * operation) and status are separate outputs (study §13 step 3). The only
  * status a run can produce is UNVERIFIED (ADR-0039 §2.6).
  */
+/**
+ * How a record entered a run (DR-088; M4B.4 follow-up). SELECTED: chosen
+ * explicitly by the principal. DEPENDENCY: explicitly referenced by a
+ * selected record (Argument components; Counterargument target and
+ * components). CONSULTED: read only because a governed rule requires it to
+ * evaluate a selected record (DR-090 §2.2: the source's EVIDENCE
+ * KindAssignment; P6: the source's AnchorReferences). A CONSULTED record is
+ * never an active or status-affecting input of the run.
+ */
+export const InputSelection = z.enum(["SELECTED", "DEPENDENCY", "CONSULTED"]);
+export type InputSelection = z.infer<typeof InputSelection>;
+
 export const Disposition = z
   .strictObject({
     record: RecordRef,
+    selection: InputSelection,
+    /** The record that referenced or required this one; absent for SELECTED. */
+    via: RecordRef.optional(),
     activation: z.enum(["ACTIVE", "INACTIVE", "NOT_APPLICABLE"]),
     inactiveReason: InactiveReason.optional(),
     /** The latest acceptance event in the exact scope, when one exists. */
@@ -524,6 +539,10 @@ export const Disposition = z
   })
   .refine((d) => (d.activation === "INACTIVE") === (d.inactiveReason !== undefined), {
     message: "an inactive input needs a reason, and only an inactive input has one",
+  })
+  .refine((d) => (d.selection === "SELECTED") === (d.via === undefined), {
+    message:
+      "a dependency or consulted record names the record it came from; a selected one does not",
   });
 export type Disposition = z.infer<typeof Disposition>;
 
@@ -575,6 +594,11 @@ export const Conclusion = z.strictObject({
   id: Ulid,
   runId: Ulid,
   propositionId: Ulid,
+  /**
+   * The proposition is a candidate supplied by the run's principal; the run
+   * did not derive or verify it (M4B.4 follow-up decision 2).
+   */
+  propositionSelection: z.literal("REQUESTED_BY_PRINCIPAL"),
   status: z.literal("UNVERIFIED"),
   statusReason: NonEmptyString,
   limitations: z.array(NonEmptyString),
@@ -698,6 +722,11 @@ export const ReasoningRun = z.strictObject({
   mode: RunMode,
   pipeline: RuleRef,
   rules: z.array(RuleRef),
+  /** The principal's explicit input selection, in the order given (duplicates removed). */
+  selectedInputs: z.array(RecordRef),
+  /** Records read only because a governed rule required them; never active inputs. */
+  consultedRecords: z.array(z.strictObject({ record: RecordRef, via: RecordRef })),
+  /** Active SELECTED or DEPENDENCY inputs. */
   activeInputs: z.array(RecordRef),
   acceptancesReliedOn: z.array(Ulid),
   excludedInputs: z.array(z.strictObject({ record: RecordRef, reason: InactiveReason })),

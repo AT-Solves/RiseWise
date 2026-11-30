@@ -256,6 +256,21 @@ function scenario() {
     origin: USER,
   });
 
+  /** The explicit selection used by default: every WS_A input of the scenario. */
+  const inputs: RecordRef[] = [
+    { type: "ClaimRole", id: role.id },
+    { type: "KindAssignment", id: kS.id },
+    { type: "KindAssignment", id: kC.id },
+    { type: "KindAssignment", id: kP.id },
+    { type: "KindAssignment", id: kD.id },
+    { type: "Definition", id: definition.id },
+    { type: "AnchorReference", id: anchorRef.id },
+    { type: "EvidenceRelationship", id: rel.id },
+    { type: "Inference", id: inf.id },
+    { type: "Contradiction", id: contradiction.id },
+    { type: "Argument", id: argument.id },
+    { type: "Counterargument", id: counter.id },
+  ];
   const run = (
     questionVersionId = v2.id,
     over: Partial<Parameters<typeof executeReasoningRun>[2]> = {},
@@ -265,6 +280,7 @@ function scenario() {
       questionId: question.id,
       questionVersionId,
       answerPropositionId: C.id,
+      inputs,
       principal: USER,
       ...over,
     });
@@ -303,6 +319,7 @@ function scenario() {
     },
     run,
     scopeOf,
+    inputs,
   };
 }
 
@@ -479,6 +496,7 @@ describe("ReasoningRun", () => {
         questionId: s.question.id,
         questionVersionId: s.v2.id,
         answerPropositionId: s.C.id,
+        inputs: s.inputs,
         principal: USER,
       }),
     ).toThrow(/append-only/);
@@ -577,7 +595,9 @@ describe("StageRecord", () => {
       polarity: "SUPPORTS",
       origin: USER,
     });
-    const run = s.run();
+    const run = s.run(s.v2.id, {
+      inputs: [...s.inputs, { type: "EvidenceRelationship", id: rel.id }],
+    });
     const checks = (
       stageRecordsOf(s.deps, WS_A, run.id).find((x) => x.stage === "SOURCES") as StageRecord
     ).checks;
@@ -656,7 +676,9 @@ describe("input dispositions", () => {
       polarity: "CONTRADICTS",
       origin: USER,
     });
-    const run = s.run();
+    const run = s.run(s.v2.id, {
+      inputs: [...s.inputs, { type: "EvidenceRelationship", id: unanchored.id }],
+    });
     const d = disposition(s.deps, run, "EvidenceRelationship", s.rel.id);
     expect(d.conditions?.find((c) => c.condition === "PARAPHRASE_FAITHFULNESS")?.outcome).toBe(
       "UNMET",
@@ -762,6 +784,7 @@ describe("source manifest", () => {
       questionId: s.question.id,
       questionVersionId: s.v2.id,
       answerPropositionId: s.C.id,
+      inputs: s.inputs,
       principal: USER,
     });
     expect(run.sources[0]?.acquisition).toEqual({ acquisitionId: ACQ });
@@ -849,7 +872,7 @@ describe("UncertaintyAssessment", () => {
       props: s.deps.store.list("Proposition"),
       kinds: s.deps.store.list("KindAssignment"),
     };
-    const run = s.run();
+    const run = s.run(s.v2.id, { inputs: [...s.inputs, { type: "KindAssignment", id: k.id }] });
     expect(s.deps.store.list("Proposition")).toEqual(before.props);
     expect(s.deps.store.list("KindAssignment")).toEqual(before.kinds);
     expect(disposition(s.deps, run, "KindAssignment", k.id).inactiveReason).toBe("NOT_ACCEPTED");
@@ -1018,5 +1041,275 @@ describe("summariseBasisConditions", () => {
       "NOT_CURRENTLY_ELIGIBLE",
     );
     expect(summariseBasisConditions([c("PENDING"), c("UNMET")])).toBe("NOT_ELIGIBLE");
+  });
+});
+
+// --- explicit input selection (M4B.4 follow-up) --------------------------------------
+
+describe("explicit input selection", () => {
+  it("evaluates only selected records: nothing unselected becomes an input", () => {
+    const s = scenario();
+    const run = s.run(s.v2.id, { inputs: [{ type: "EvidenceRelationship", id: s.rel.id }] });
+    const ds = dispositions(s.deps, run);
+    expect(run.selectedInputs).toEqual([{ type: "EvidenceRelationship", id: s.rel.id }]);
+    expect([...ds.keys()].sort()).toEqual(
+      [
+        `EvidenceRelationship:${s.rel.id}`,
+        `KindAssignment:${s.kS.id}`,
+        `AnchorReference:${s.anchorRef.id}`,
+      ].sort(),
+    );
+    for (const absent of [
+      s.inf.id,
+      s.contradiction.id,
+      s.argument.id,
+      s.counter.id,
+      s.kC.id,
+      s.role.id,
+      s.definition.id,
+    ]) {
+      expect(JSON.stringify(run)).not.toContain(absent);
+    }
+  });
+
+  it("records rule-required records as CONSULTED, never as active inputs, even when accepted", () => {
+    const s = scenario();
+    const run = s.run(s.v2.id, { inputs: [{ type: "EvidenceRelationship", id: s.rel.id }] });
+    const via = { type: "EvidenceRelationship", id: s.rel.id };
+    expect(disposition(s.deps, run, "KindAssignment", s.kS.id)).toMatchObject({
+      selection: "CONSULTED",
+      via,
+      activation: "ACTIVE",
+    });
+    expect(disposition(s.deps, run, "AnchorReference", s.anchorRef.id)).toMatchObject({
+      selection: "CONSULTED",
+      via,
+    });
+    expect(run.consultedRecords).toEqual([
+      { record: { type: "KindAssignment", id: s.kS.id }, via },
+      { record: { type: "AnchorReference", id: s.anchorRef.id }, via },
+    ]);
+    expect(run.activeInputs).toEqual([]);
+    expect(run.acceptancesReliedOn).toEqual([]);
+    expect(run.excludedInputs.map((e) => e.record)).toEqual([via]);
+    // The consulted acceptance still informs the governed condition it was read for.
+    expect(
+      disposition(s.deps, run, "EvidenceRelationship", s.rel.id).conditions?.[0]?.outcome,
+    ).toBe("MET");
+  });
+
+  it("adds explicitly referenced dependencies of groupings, recursively, with their provenance", () => {
+    const s = scenario();
+    const run = s.run(s.v2.id, { inputs: [{ type: "Counterargument", id: s.counter.id }] });
+    const counter = { type: "Counterargument", id: s.counter.id };
+    const argument = { type: "Argument", id: s.argument.id };
+    expect(disposition(s.deps, run, "Counterargument", s.counter.id).selection).toBe("SELECTED");
+    expect(disposition(s.deps, run, "Argument", s.argument.id)).toMatchObject({
+      selection: "DEPENDENCY",
+      via: counter,
+    });
+    expect(disposition(s.deps, run, "EvidenceRelationship", s.rel.id)).toMatchObject({
+      selection: "DEPENDENCY",
+      via: argument,
+    });
+    expect(disposition(s.deps, run, "Inference", s.inf.id)).toMatchObject({
+      selection: "DEPENDENCY",
+      via: argument,
+    });
+    expect(dispositions(s.deps, run).has(`Contradiction:${s.contradiction.id}`)).toBe(false);
+    for (const d of dispositions(s.deps, run).values()) {
+      if (d.selection !== "CONSULTED") expect(d.activation).not.toBe("ACTIVE");
+    }
+    expect(run.activeInputs).toEqual([]);
+    expect(disposition(s.deps, run, "KindAssignment", s.kS.id).selection).toBe("CONSULTED");
+  });
+
+  it("rejects inquiry-scoped records of another inquiry in the same workspace", () => {
+    const s = scenario();
+    const other = createInquiry(s.deps, {
+      workspaceId: WS_A,
+      objective: "Another objective",
+      origin: USER,
+    });
+    const otherRole = assignClaimRole(s.deps, {
+      inquiryId: other.id,
+      propositionId: s.D.id,
+      origin: USER,
+    });
+    const otherKind = assignKind(s.deps, {
+      propositionId: s.S.id,
+      inquiryId: other.id,
+      kind: "EVIDENCE",
+      origin: USER,
+    });
+    const otherDefinition = createDefinition(s.deps, {
+      workspaceId: WS_A,
+      term: "t",
+      content: "c",
+      scope: { kind: "INQUIRY", inquiryId: other.id },
+      origin: USER,
+    });
+    const before = s.deps.store.size;
+    for (const r of [
+      { type: "ClaimRole" as const, id: otherRole.id },
+      { type: "KindAssignment" as const, id: otherKind.id },
+      { type: "Definition" as const, id: otherDefinition.id },
+    ]) {
+      expectViolation(() => s.run(s.v2.id, { inputs: [r] }), "SCOPE_MISMATCH");
+    }
+    expect(s.deps.store.size).toBe(before);
+    // The other inquiry's EVIDENCE kind is never consulted for this inquiry.
+    const run = s.run(s.v1.id, { inputs: [{ type: "EvidenceRelationship", id: s.rel.id }] });
+    expect(dispositions(s.deps, run).has(`KindAssignment:${otherKind.id}`)).toBe(false);
+  });
+
+  it("accepts a domain-scoped definition of the workspace only when selected", () => {
+    const s = scenario();
+    const domain = createDefinition(s.deps, {
+      workspaceId: WS_A,
+      term: "ratified",
+      content: "domain sense",
+      scope: { kind: "DOMAIN", extensionId: "general" },
+      origin: USER,
+    });
+    expect(dispositions(s.deps, s.run()).has(`Definition:${domain.id}`)).toBe(false);
+    const run = s.run(s.v2.id, { inputs: [{ type: "Definition", id: domain.id }] });
+    expect(disposition(s.deps, run, "Definition", domain.id)).toMatchObject({
+      selection: "SELECTED",
+      inactiveReason: "ACCEPTANCE_OPEN",
+    });
+  });
+
+  it("rejects unselectable types, foreign, missing or mislabelled records, writing nothing", () => {
+    const s = scenario();
+    const before = s.deps.store.size;
+    expectViolation(
+      () => s.run(s.v2.id, { inputs: [{ type: "Proposition", id: s.C.id }] }),
+      "SCOPE_MISMATCH",
+    );
+    expectViolation(
+      () => s.run(s.v2.id, { inputs: [{ type: "Inquiry", id: s.inquiry.id }] }),
+      "SCOPE_MISMATCH",
+    );
+    expectViolation(
+      () => s.run(s.v2.id, { inputs: [{ type: "EvidenceRelationship", id: s.foreign.fRel.id }] }),
+      "WORKSPACE_MISMATCH",
+    );
+    expectViolation(
+      () => s.run(s.v2.id, { inputs: [{ type: "Inference", id: ulid(777) }] }),
+      "NOT_FOUND",
+    );
+    expectViolation(
+      () => s.run(s.v2.id, { inputs: [{ type: "Inference", id: s.rel.id }] }),
+      "NOT_FOUND",
+    );
+    expect(s.deps.store.size).toBe(before);
+  });
+
+  it("records the selection in order without duplicates, and allows an empty selection", () => {
+    const s = scenario();
+    const rel = { type: "EvidenceRelationship" as const, id: s.rel.id };
+    const inf = { type: "Inference" as const, id: s.inf.id };
+    expect(s.run(s.v2.id, { inputs: [inf, rel, inf] }).selectedInputs).toEqual([inf, rel]);
+    const empty = s.run(s.v2.id, { inputs: [] });
+    expect(empty.selectedInputs).toEqual([]);
+    expect(empty.activeInputs).toEqual([]);
+    expect(conclusionOf(s.deps, WS_A, empty.id).status).toBe("UNVERIFIED");
+  });
+
+  it("evaluates a challenge input together with the challenged run's selection", () => {
+    const s = scenario();
+    const original = s.run(s.v2.id, { inputs: [{ type: "EvidenceRelationship", id: s.rel.id }] });
+    const challenge = executeChallengeRun(s.deps, s.sources, {
+      workspaceId: WS_A,
+      conclusionId: original.outputs.conclusionId,
+      challengeInputs: [{ type: "Contradiction", id: s.contradiction.id }],
+      principal: USER,
+    });
+    expect(challenge.selectedInputs).toEqual([
+      { type: "EvidenceRelationship", id: s.rel.id },
+      { type: "Contradiction", id: s.contradiction.id },
+    ]);
+    if (challenge.mode.kind !== "CHALLENGE") throw new Error("mode");
+    expect(challenge.mode.differences.map((d) => [d.record.type, d.change])).toEqual([
+      ["Contradiction", "ADDED"],
+    ]);
+    expectViolation(
+      () =>
+        executeChallengeRun(s.deps, s.sources, {
+          workspaceId: WS_A,
+          conclusionId: original.outputs.conclusionId,
+          challengeInputs: [{ type: "Proposition", id: s.D.id }],
+          principal: USER,
+        }),
+      "SCOPE_MISMATCH",
+    );
+  });
+});
+
+describe("consulted records are only those the governed rules require", () => {
+  it("consults only EVIDENCE kinds and anchors of the relationship's source", () => {
+    const s = scenario();
+    const factOnSource = assignKind(s.deps, {
+      propositionId: s.S.id,
+      inquiryId: s.inquiry.id,
+      kind: "FACT",
+      origin: USER,
+    });
+    const otherAnchor = createAnchorReference(s.deps, s.sources, {
+      propositionId: s.C.id,
+      anchor,
+      mode: "VERBATIM",
+      origin: USER,
+    });
+    const run = s.run(s.v2.id, { inputs: [{ type: "EvidenceRelationship", id: s.rel.id }] });
+    const ds = dispositions(s.deps, run);
+    expect(ds.has(`KindAssignment:${factOnSource.id}`)).toBe(false);
+    expect(ds.has(`AnchorReference:${otherAnchor.id}`)).toBe(false);
+    expect(run.consultedRecords.map((c) => c.record.id).sort()).toEqual(
+      [s.kS.id, s.anchorRef.id].sort(),
+    );
+  });
+
+  it("requires a via reference exactly for DEPENDENCY and CONSULTED dispositions", () => {
+    const s = scenario();
+    const run = s.run(s.v2.id, { inputs: [{ type: "EvidenceRelationship", id: s.rel.id }] });
+    const stage = stageRecordsOf(s.deps, WS_A, run.id).find(
+      (x) => x.stage === "EVIDENCE",
+    ) as StageRecord;
+    const selected = stage.dispositions[0] as Disposition;
+    expect(
+      StageRecord.safeParse({
+        ...stage,
+        dispositions: [{ ...selected, via: { type: "Argument", id: s.argument.id } }],
+      }).success,
+    ).toBe(false);
+    expect(
+      StageRecord.safeParse({ ...stage, dispositions: [{ ...selected, selection: "CONSULTED" }] })
+        .success,
+    ).toBe(false);
+    expect(
+      StageRecord.safeParse({
+        ...stage,
+        dispositions: [
+          { ...selected, selection: "DEPENDENCY", via: { type: "Argument", id: s.argument.id } },
+        ],
+      }).success,
+    ).toBe(true);
+  });
+});
+
+describe("candidate conclusion", () => {
+  it("marks the proposition as a principal-supplied candidate and leaves the proposition untouched", () => {
+    const s = scenario();
+    const run = s.run();
+    const c = conclusionOf(s.deps, WS_A, run.id);
+    expect(c.propositionSelection).toBe("REQUESTED_BY_PRINCIPAL");
+    expect(c.limitations.some((l) => l.includes("candidate supplied by the principal"))).toBe(true);
+    expect(s.deps.store.get("Proposition", s.C.id)).toEqual(s.C);
+    expect(s.C.origin).toEqual(LLM);
+    expect(Conclusion.safeParse({ ...c, propositionSelection: "DERIVED_BY_RUN" }).success).toBe(
+      false,
+    );
   });
 });

@@ -27,7 +27,7 @@ import {
   UncertaintyAssessment,
 } from "./records.js";
 import { type TarkaDeps, TarkaRuleViolation } from "./store.js";
-import { requireInWorkspace, workspaceOf } from "./workspace.js";
+import { requireInWorkspace } from "./workspace.js";
 
 /*
  * M4B.4 reasoning runs (DR-088 / ADR-0039). A run starts from an exact
@@ -75,6 +75,10 @@ const LIMITATIONS = {
     "The principal's identity is taken from the caller; authentication happens outside tarka-core (PR-192).",
   whatIf:
     "What-if modifications other than exclusions are not governed; only exclusions are applied.",
+  selection:
+    "Inputs are the principal's explicit selection and the records it explicitly references; no relevance is inferred. Records read only because a governed rule requires them are consulted, never active inputs.",
+  candidate:
+    "The conclusion proposition is a candidate supplied by the principal; this run did not derive or verify it.",
 } as const;
 
 const key = (ref: RecordRef) => `${ref.type}:${ref.id}`;
@@ -100,6 +104,7 @@ interface StageContent {
 interface Evaluation {
   stages: Record<TarkaStage, StageContent>;
   dispositions: Disposition[];
+  consulted: { record: RecordRef; via: RecordRef }[];
   sources: RunSource[];
   rules: RuleRef[];
   limitations: string[];
@@ -120,7 +125,10 @@ export function summariseBasisConditions(
   return "ELIGIBLE";
 }
 
-function inactive(record: RecordRef, reason: InactiveReason): Disposition {
+function inactive(
+  record: RecordRef,
+  reason: InactiveReason,
+): Omit<Disposition, "selection" | "via"> {
   return { record, activation: "INACTIVE", inactiveReason: reason };
 }
 
@@ -153,49 +161,162 @@ function emptyStages(): Record<TarkaStage, StageContent> {
   return stages;
 }
 
-/** Evaluates the inquiry's inputs read from its workspace only. Pure: writes nothing. */
+/** Record types a principal may select as run inputs. */
+export const SELECTABLE_INPUT_TYPES = [
+  "ClaimRole",
+  "KindAssignment",
+  "Definition",
+  "AnchorReference",
+  "EvidenceRelationship",
+  "Inference",
+  "Contradiction",
+  "Argument",
+  "Counterargument",
+] as const satisfies readonly RecordRef["type"][];
+
+interface Input {
+  readonly record: RecordRef;
+  readonly selection: "SELECTED" | "DEPENDENCY";
+  readonly via?: RecordRef;
+}
+
+/**
+ * Validates an explicit selection and adds the records it explicitly
+ * references. Every record must be a selectable type in the inquiry's
+ * workspace; inquiry-scoped records (ClaimRole, KindAssignment, an
+ * inquiry-scoped Definition) must belong to the run's exact inquiry. No
+ * relevance is inferred and nothing else is added.
+ */
+function resolveInputs(
+  deps: TarkaDeps,
+  scope: Scope,
+  selected: readonly RecordRef[],
+): Map<string, Input> {
+  const inputs = new Map<string, Input>();
+  const check = (r: RecordRef) => {
+    if (!(SELECTABLE_INPUT_TYPES as readonly string[]).includes(r.type)) {
+      throw new TarkaRuleViolation("SCOPE_MISMATCH", `${r.type} records cannot be run inputs`);
+    }
+    requireInWorkspace(deps, scope.workspaceId, r);
+    const inquiryId =
+      r.type === "ClaimRole"
+        ? must(deps, "ClaimRole", r.id).inquiryId
+        : r.type === "KindAssignment"
+          ? must(deps, "KindAssignment", r.id).inquiryId
+          : r.type === "Definition"
+            ? (() => {
+                const d = must(deps, "Definition", r.id);
+                return d.scope.kind === "INQUIRY" ? d.scope.inquiryId : undefined;
+              })()
+            : undefined;
+    if (inquiryId !== undefined && inquiryId !== scope.inquiryId) {
+      throw new TarkaRuleViolation(
+        "SCOPE_MISMATCH",
+        `${r.type} ${r.id} belongs to another inquiry`,
+      );
+    }
+  };
+  for (const r of selected) {
+    check(r);
+    inputs.set(key(r), { record: { type: r.type, id: r.id }, selection: "SELECTED" });
+  }
+  // Explicitly referenced dependencies of groupings, recursively.
+  const queue = [...inputs.values()].map((i) => i.record);
+  for (let r = queue.shift(); r !== undefined; r = queue.shift()) {
+    const referenced: RecordRef[] =
+      r.type === "Argument"
+        ? must(deps, "Argument", r.id).components
+        : r.type === "Counterargument"
+          ? (() => {
+              const c = must(deps, "Counterargument", r.id);
+              return [c.attackTarget, ...c.components];
+            })()
+          : [];
+    for (const dep of referenced) {
+      if (dep.type === "Proposition" || inputs.has(key(dep))) continue;
+      requireInWorkspace(deps, scope.workspaceId, dep);
+      const depRef = { type: dep.type, id: dep.id };
+      inputs.set(key(depRef), { record: depRef, selection: "DEPENDENCY", via: r });
+      queue.push(depRef);
+    }
+  }
+  return inputs;
+}
+
+/** Evaluates the selected inputs, their dependencies and the records governed rules require. Pure: writes nothing. */
 function evaluate(
   deps: TarkaDeps,
   sources: RunSourceReader,
   scope: Scope,
+  inputs: ReadonlyMap<string, Input>,
   exclusions: ReadonlySet<string>,
 ): Evaluation {
   const ws = scope.workspaceId;
-  const inWorkspace = (r: RecordRef) => workspaceOf(deps, r) === ws;
   const stages = emptyStages();
-  const add = (stage: TarkaStage, d: Disposition) => {
-    stages[stage].consumed.push(d.record);
-    stages[stage].dispositions.push(d);
+  const consulted = new Map<string, { record: RecordRef; via: RecordRef }>();
+  const origin = (r: RecordRef): Pick<Disposition, "selection" | "via"> => {
+    const input = inputs.get(key(r));
+    if (input !== undefined) {
+      return input.via === undefined
+        ? { selection: input.selection }
+        : { selection: input.selection, via: input.via };
+    }
+    const c = consulted.get(key(r));
+    if (c === undefined) throw new Error(`internal: ${key(r)} is neither an input nor consulted`);
+    return { selection: "CONSULTED", via: c.via };
+  };
+  const add = (stage: TarkaStage, d: Omit<Disposition, "selection" | "via">) => {
+    const full = { ...origin(d.record), ...d } as Disposition;
+    stages[stage].consumed.push(full.record);
+    stages[stage].dispositions.push(full);
   };
   const excluded = (r: RecordRef) => exclusions.has(key(r));
+  const ofType = <T extends RecordRef["type"]>(type: T) =>
+    [...inputs.values()].filter((i) => i.record.type === type).map((i) => i.record.id);
 
-  // Inquiry-scoped records.
-  const claimRoles = deps.store.list("ClaimRole").filter((c) => c.inquiryId === scope.inquiryId);
-  const kinds = deps.store.list("KindAssignment").filter((k) => k.inquiryId === scope.inquiryId);
-  const definitions = deps.store
-    .list("Definition")
-    .filter(
-      (d) =>
-        d.workspaceId === ws &&
-        (d.scope.kind === "DOMAIN" || d.scope.inquiryId === scope.inquiryId),
-    );
-  // Workspace-scoped reasoning records.
-  const anchors = deps.store
-    .list("AnchorReference")
-    .filter((a) => inWorkspace(ref("AnchorReference", a.id)));
-  const relationships = deps.store
-    .list("EvidenceRelationship")
-    .filter((r) => inWorkspace(ref("EvidenceRelationship", r.id)));
-  const inferences = deps.store
-    .list("Inference")
-    .filter((i) => inWorkspace(ref("Inference", i.id)));
-  const contradictions = deps.store
-    .list("Contradiction")
-    .filter((c) => inWorkspace(ref("Contradiction", c.id)));
-  const groupings = deps.store.list("Argument").filter((a) => inWorkspace(ref("Argument", a.id)));
-  const counters = deps.store
-    .list("Counterargument")
-    .filter((c) => inWorkspace(ref("Counterargument", c.id)));
+  const claimRoles = ofType("ClaimRole").map((id) => must(deps, "ClaimRole", id));
+  const relationships = ofType("EvidenceRelationship").map((id) =>
+    must(deps, "EvidenceRelationship", id),
+  );
+  const inferences = ofType("Inference").map((id) => must(deps, "Inference", id));
+  const contradictions = ofType("Contradiction").map((id) => must(deps, "Contradiction", id));
+  const groupings = ofType("Argument").map((id) => must(deps, "Argument", id));
+  const counters = ofType("Counterargument").map((id) => must(deps, "Counterargument", id));
+  const definitions = ofType("Definition").map((id) => must(deps, "Definition", id));
+
+  // Records a governed rule requires for each relationship (DR-090 §2.2; P6): the source's EVIDENCE
+  // KindAssignments in this inquiry and the source's AnchorReferences. Consulted, never inputs.
+  const consult = (record: RecordRef, via: RecordRef) => {
+    if (!inputs.has(key(record)) && !consulted.has(key(record)))
+      consulted.set(key(record), { record, via });
+  };
+  for (const rel of relationships) {
+    const via = ref("EvidenceRelationship", rel.id);
+    for (const k of deps.store.list("KindAssignment")) {
+      if (
+        k.inquiryId === scope.inquiryId &&
+        k.propositionId === rel.sourcePropositionId &&
+        k.kind === "EVIDENCE"
+      ) {
+        consult(ref("KindAssignment", k.id), via);
+      }
+    }
+    for (const a of deps.store.list("AnchorReference")) {
+      if (a.propositionId === rel.sourcePropositionId) consult(ref("AnchorReference", a.id), via);
+    }
+  }
+  const kinds = [
+    ...ofType("KindAssignment"),
+    ...[...consulted.values()]
+      .filter((c) => c.record.type === "KindAssignment")
+      .map((c) => c.record.id),
+  ].map((id) => must(deps, "KindAssignment", id));
+  const anchors = [
+    ...ofType("AnchorReference"),
+    ...[...consulted.values()]
+      .filter((c) => c.record.type === "AnchorReference")
+      .map((c) => c.record.id),
+  ].map((id) => must(deps, "AnchorReference", id));
 
   stages.QUESTION.consumed.push(
     ref("Inquiry", scope.inquiryId),
@@ -230,7 +351,7 @@ function evaluate(
       scope.principal.agentId,
     );
     const acceptance = latest === undefined ? {} : { acceptanceId: latest.id };
-    let d: Disposition;
+    let d: Omit<Disposition, "selection" | "via">;
     if (excluded(r)) d = { ...inactive(r, "EXCLUDED_BY_WHAT_IF"), ...acceptance };
     else if (latest?.decision === "ACCEPT")
       d = { record: r, activation: "ACTIVE", acceptanceId: latest.id };
@@ -464,13 +585,21 @@ function evaluate(
     LIMITATIONS.authentication,
   );
   rules.set(`${UNCERTAINTY_RULE.id}@${UNCERTAINTY_RULE.version}`, UNCERTAINTY_RULE);
-  return { stages, dispositions, sources: runSources, rules: [...rules.values()], limitations };
+  return {
+    stages,
+    dispositions,
+    consulted: [...consulted.values()],
+    sources: runSources,
+    rules: [...rules.values()],
+    limitations,
+  };
 }
 
 /** Builds and atomically writes a run and its outputs. */
 function writeRun(
   deps: TarkaDeps,
   scope: Scope,
+  selectedInputs: readonly RecordRef[],
   mode: RunMode,
   evaluation: Evaluation,
   extraLimitations: readonly string[],
@@ -482,9 +611,10 @@ function writeRun(
   const createdAt = deps.now();
   const { stages, dispositions } = evaluation;
 
-  const active = dispositions.filter((d) => d.activation === "ACTIVE");
-  const notActive = dispositions.filter((d) => d.activation === "INACTIVE");
-  const open = dispositions
+  const inputs = dispositions.filter((d) => d.selection !== "CONSULTED");
+  const active = inputs.filter((d) => d.activation === "ACTIVE");
+  const notActive = inputs.filter((d) => d.activation === "INACTIVE");
+  const open = inputs
     .filter(
       (d) =>
         d.activation === "INACTIVE" ||
@@ -501,7 +631,12 @@ function writeRun(
   stages.CONCLUSION.limitations.push(UNVERIFIED_REASON);
   stages.PROVENANCE.consumed.push(...acceptancesReliedOn.map((id) => ref("Acceptance", id)));
 
-  const limitations = [...evaluation.limitations, ...extraLimitations];
+  const limitations = [
+    ...evaluation.limitations,
+    LIMITATIONS.selection,
+    LIMITATIONS.candidate,
+    ...extraLimitations,
+  ];
   const run = ReasoningRun.parse({
     type: "ReasoningRun",
     id: runId,
@@ -513,6 +648,8 @@ function writeRun(
     mode,
     pipeline: RUN_PIPELINE,
     rules: evaluation.rules,
+    selectedInputs,
+    consultedRecords: evaluation.consulted,
     activeInputs: active.map((d) => d.record),
     acceptancesReliedOn,
     excludedInputs: notActive.map((d) => ({ record: d.record, reason: d.inactiveReason })),
@@ -538,6 +675,7 @@ function writeRun(
     id: conclusionId,
     runId,
     propositionId: scope.answerPropositionId,
+    propositionSelection: "REQUESTED_BY_PRINCIPAL",
     status: "UNVERIFIED",
     statusReason: UNVERIFIED_REASON,
     limitations,
@@ -606,11 +744,34 @@ export function executeReasoningRun(
     questionId: Ulid;
     questionVersionId: Ulid;
     answerPropositionId: Ulid;
+    /** The principal's explicit input selection (SELECTABLE_INPUT_TYPES only). */
+    inputs: readonly RecordRef[];
     principal: Origin;
   },
 ): ReasoningRun {
   const scope = resolveScope(deps, input);
-  return writeRun(deps, scope, { kind: "STANDARD" }, evaluate(deps, sources, scope, new Set()), []);
+  const selected = dedupe(input.inputs);
+  return writeRun(
+    deps,
+    scope,
+    selected,
+    { kind: "STANDARD" },
+    evaluate(deps, sources, scope, resolveInputs(deps, scope, selected), new Set()),
+    [],
+  );
+}
+
+/** Removes repeated references, keeping first-occurrence order, and copies each. */
+function dedupe(refs: readonly RecordRef[]): RecordRef[] {
+  const seen = new Set<string>();
+  const out: RecordRef[] = [];
+  for (const r of refs) {
+    if (!seen.has(key(r))) {
+      seen.add(key(r));
+      out.push({ type: r.type, id: r.id });
+    }
+  }
+  return out;
 }
 
 /** The run with this ID, provided it belongs to the given workspace. */
@@ -669,8 +830,15 @@ export function executeWhatIfRun(
   return writeRun(
     deps,
     scope,
+    base.selectedInputs,
     { kind: "WHAT_IF", baseRunId: base.id, exclusions },
-    evaluate(deps, sources, scope, new Set(exclusions.map(key))),
+    evaluate(
+      deps,
+      sources,
+      scope,
+      resolveInputs(deps, scope, base.selectedInputs),
+      new Set(exclusions.map(key)),
+    ),
     [LIMITATIONS.whatIf],
   );
 }
@@ -704,10 +872,12 @@ export function executeChallengeRun(
   const conclusion = must(deps, "Conclusion", input.conclusionId);
   const challenged = getRun(deps, input.workspaceId, conclusion.runId);
   const scope = scopeOfRun(deps, challenged, input.principal);
-  for (const challengeInput of input.challengeInputs)
-    requireInWorkspace(deps, scope.workspaceId, challengeInput);
+  // The challenge inputs are evaluated with the challenged run's selection (ADR-0039 §2.5).
+  const challengeInputs = dedupe(input.challengeInputs);
+  const selected = dedupe([...challenged.selectedInputs, ...challengeInputs]);
+  const inputs = resolveInputs(deps, scope, selected);
 
-  const evaluation = evaluate(deps, sources, scope, new Set());
+  const evaluation = evaluate(deps, sources, scope, inputs, new Set());
   const before = dispositionsOfRun(deps, challenged);
   const after = new Map(evaluation.dispositions.map((d) => [key(d.record), d]));
   const differences: RunDifference[] = [];
@@ -731,11 +901,12 @@ export function executeChallengeRun(
   return writeRun(
     deps,
     scope,
+    selected,
     {
       kind: "CHALLENGE",
       challengedRunId: challenged.id,
       challengedConclusionId: conclusion.id,
-      challengeInputs: input.challengeInputs.map((c) => ({ ...c })),
+      challengeInputs,
       searches: { counterEvidence: "NOT_PERFORMED", contradiction: "NOT_PERFORMED" },
       differences,
       conclusionStatus: { before: conclusion.status, after: "UNVERIFIED" },
