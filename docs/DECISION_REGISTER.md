@@ -38,11 +38,11 @@
 
 ## Status summary
 
-Verified against the entries below (82 entries; every entry appears exactly once in the index).
+Verified against the entries below (84 entries; every entry appears exactly once in the index).
 
 | Status | Count | Entries |
 |---|---|---|
-| APPROVED | 52 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082 |
+| APPROVED | 54 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084 |
 | OPEN | 10 | DR-009, DR-010, DR-032, DR-041, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
 | REVIEW_REQUIRED | 14 | DR-030, DR-031, DR-034, DR-035, DR-036, DR-037, DR-038, DR-039, DR-040, DR-044, DR-045, DR-046, DR-050, DR-051 |
 | BLOCKED | 1 | DR-033 |
@@ -51,7 +51,7 @@ Verified against the entries below (82 entries; every entry appears exactly once
 | RESOLVED | 3 | DR-006, DR-058, DR-059 |
 | SUPERSEDED | 0 | — |
 | REJECTED | 0 | — |
-| **Total** | **82** | |
+| **Total** | **84** | |
 
 ## Index
 
@@ -139,6 +139,8 @@ Verified against the entries below (82 entries; every entry appears exactly once
 | DR-080 | M0 development tooling: Node.js 22 LTS, pnpm workspace, Vitest, Biome, GitHub Actions | TECHNICAL, OPERATIONAL | APPROVED |
 | DR-081 | M1 source-kernel domain-model decisions and acceptance criteria | TECHNICAL, DATA | APPROVED |
 | DR-082 | M2 PDF ingestion: scope, pdfjs-dist, operator-list extraction, PdfExtraction record, Node.js 22.13 | TECHNICAL, DATA, SECURITY | APPROVED |
+| DR-083 | M3 passages from PDF text, physical page provenance, `pdf.page@1` segmentation, run concatenation, exact search | PRODUCT, ARCHITECTURE, DATA | APPROVED |
+| DR-084 | M3 clarifications: blank pages, invisible OCR text, collation disclosure, combining-sequence disclosure | PRODUCT, DATA | APPROVED |
 
 ---
 
@@ -1172,10 +1174,49 @@ Verified against the entries below (82 entries; every entry appears exactly once
 
 ---
 
+### DR-083 — M3 passages from PDF text, physical page provenance, `pdf.page@1` segmentation, run concatenation, exact search
+`PRODUCT` `ARCHITECTURE` `DATA` · **APPROVED** · 2026-11-30
+- **Decision (approved 2026-11-30; product owner decisions on proposals P1 … P6):**
+  - **P1 — PDF text as `Passage.original` (approved).** PDF text-layer extraction may become a Passage's `original`, provided the exact extracted Unicode is preserved; the extraction method and extractor version are recorded in `parse` provenance; the resulting snapshot remains `UNVERIFIED`; and extraction success implies no source authenticity, scholarly accuracy or verification.
+  - **P2 — Evidence eligibility (modified).** No universal PDF-specific evidence restriction and no new verification status are introduced. The existing DR-077 acceptance requirements, DR-079 grounding and eligibility rules, the P5/P6/P7 constraints and the existing verification and provenance model apply. A stricter human-collation requirement against the relevant printed edition for official Vedic research may be proposed as a separate domain-specific decision; it is not implemented until separately approved.
+  - **P3 — Physical page versus scholarly Locus (approved).** A PDF page index is physical acquisition provenance. It is not automatically an Edition- or Work-scoped Locus. Printed page or folio references become Loci only when established from the relevant edition. Printed page numbers are never inferred from PDF page indexes.
+  - **P4 — PDF segmentation (approved with conditions).** For the initial PDF ingestion profile, one Passage per PDF page, declared by an explicit, named, versioned profile (`pdf.page@1`) recorded in provenance. This is physical page segmentation, not scholarly segmentation: mantras, anuvākas, sections or other scholarly boundaries are not inferred. The flat, non-overlapping Passage model is preserved and Passages are not merged. A materially different segmentation produces a separately governed snapshot or versioned representation and never silently mutates existing Passages.
+  - **P5 — Text-run concatenation (approved).** Text runs are concatenated exactly in content-stream order. No spaces, newlines or other characters that were not extracted are inserted. Line and run boundaries are kept in separate layout metadata, with offsets against the exact `original` text. `original` is not normalised.
+  - **P6 — Search matching (approved).** Initial search matches exact code points against `original` Passage text, is scoped to the relevant workspace, preserves the original text in results, returns source and snapshot identity and physical page provenance where available, and discloses verification state. Search relevance never establishes truth, authority or evidential sufficiency. Accent-insensitive, transliteration-insensitive and normalised search remain deferred until OQ-E03 / DR-051 is resolved and a separate, versioned search-key profile is approved.
+  - **OQ-V03 remains OPEN.** No Taittirīya Saṃhitā-specific citation scheme is invented or implemented; it requires the appropriate scholarly reviewer (DR-048) and an approved edition choice.
+- **Why:** M3 needs identifiable, traceable passages and source-grounded search before any reasoning work, without inventing scholarly structure or relaxing evidence rules.
+- **Not decided (remain open):** OQ-V03 (TS citation scheme); OQ-E14 beyond the `pdf.page@1` physical profile (scholarly segmentation per extension); OQ-E03 / DR-051 and any search-key profile; a domain-specific collation requirement for official Vedic research (P2); official-corpus acquisition (DR-082); SourceSnapshot content hash serialisation (ADR-0028 §6); grapheme-boundary checks (OQ-E13).
+- **Sources:** product-owner decisions (session, 2026-11-30; M3 governance analysis, proposals P1 … P6) · **Related:** DR-024, DR-028, DR-051, DR-053, DR-064, DR-068, DR-071, DR-077, DR-079, DR-081, DR-082, ADR-0005, ADR-0012, ADR-0016, ADR-0021, ADR-0022, ADR-0024, ADR-0025
+- **Allowed:** `pdf.page@1` snapshots and Passages from PDF text layers; layout metadata outside `original`; exact, workspace-scoped search with provenance and verification disclosure · **Not allowed:** inferred scholarly boundaries or citation schemes; treating a PDF page index as a Locus or printed page; inserted or normalised characters in `original`; merging or rewriting Passages; ranking or relevance presented as evidence, truth or authority; cross-workspace results
+- **Risk if ignored:** physical page numbers presented as scholarly references; silent text alteration; search hits mistaken for evidence
+- **Revisit if:** OQ-V03, OQ-E14 for an extension, OQ-E03 / DR-051, or a Vedic collation requirement is decided
+- **Reviewer:** product owner · **Review trigger:** any new segmentation profile or search-key profile
+
+---
+
+### DR-084 — M3 clarifications: blank pages, invisible OCR text, collation disclosure, combining-sequence disclosure
+`PRODUCT` `DATA` · **APPROVED** · 2026-11-30
+- **Decision (approved 2026-11-30; clarifies the implementation of DR-083, which is unchanged):**
+  - **D1 — Blank pages (empty Passage rejected).** A page with no text and no images creates no Passage. It stays represented at page level as `NO_CONTENT`, with its PDF page index and extraction provenance preserved, and search reports it as not searchable.
+  - **D2 — Invisible OCR text (exclusion approved).** A page containing invisible text (as used by OCR layers) produces no Passage. Its page outcome and warning are preserved. Invisible OCR text is not treated as verified source text; OCR remains outside M3.
+  - **D3 — Verification disclosure (modified).** Original `EDITION_COLLATION` verification records are preserved and returned unmodified. FAIL and PARTIAL outcomes remain explicitly distinguishable. Integrity verification is not textual verification. No new status is introduced, and failed or partial outcomes are not mapped into an unapproved status. A successful, accepted edition collation may support the applicable verified state only where the existing governed model permits it: because no approved rule yet maps collation records to the derived verification states of source-model.md §8 (`HUMAN_VERIFIED`, `EXPERT_VERIFIED`, `FAILED`, `DISPUTED`), only `UNVERIFIED` is derived (when no collation record exists); with collation records present, no derived state is assigned. DR-077, DR-079 and existing verification semantics are unchanged.
+  - **D4 — Partial grapheme matching (deferred).** Exact code-point matching is retained and grapheme boundaries stay `NOT_EVALUATED`; grapheme-safe matching is not claimed. A match that starts with, or is followed by, a combining mark (Unicode General_Category M, with the Unicode version reported) is disclosed as such and not presented as a complete textual match. This disclosure is not a grapheme check (it does not cover, e.g., virama-joined clusters). OQ-E13 stays open; no normalisation or search-key profile is introduced.
+- **Why:** M3 review of choices left open by DR-083.
+- **Not decided (remain open):** the rule mapping verification records to the derived verification states of source-model.md §8 (needed before search can report a verified state; requires a separate decision); OQ-E13 (grapheme segmentation); OCR governance; the optional domain-specific collation requirement for official Vedic research (DR-083 P2).
+- **Sources:** product-owner decisions (session, 2026-11-30; M3 report) · **Related:** DR-047, DR-064, DR-077, DR-079, DR-082, DR-083, ADR-0010, ADR-0022
+- **Allowed:** as above · **Not allowed:** empty Passages for blank pages; Passages from invisible text; new verification statuses or unapproved mappings; claiming grapheme-safe matches
+- **Risk if ignored:** empty or OCR-derived Passages presented as source text; failed collation hidden behind a single status
+- **Revisit if:** a verification-state mapping, OQ-E13 or OCR governance is decided
+- **Reviewer:** product owner · **Review trigger:** any change to page representation or verification disclosure
+
+---
+
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-11-30 | DR-084 added and approved: M3 clarifications — D1 blank pages create no Passage (`NO_CONTENT` kept at page level); D2 invisible OCR text creates no Passage; D3 collation records disclosed unmodified with FAIL/PARTIAL distinguishable, only `UNVERIFIED` derived, no new status; D4 exact matching kept, combining-sequence disclosure, grapheme boundaries `NOT_EVALUATED`. DR-083 unchanged. |
+| 2026-11-30 | DR-083 added and approved: M3 decisions P1 (PDF text as `Passage.original`, snapshot UNVERIFIED), P2 (modified: existing DR-077/DR-079 rules apply; no PDF-specific restriction), P3 (PDF page index is physical provenance, not a Locus), P4 (`pdf.page@1` physical page segmentation, with conditions), P5 (exact run concatenation; layout kept separately), P6 (exact, workspace-scoped search; normalised search deferred). OQ-V03 remains open. |
 | 2026-11-30 | DR-082 added and approved: M2 PDF ingestion within its defined scope; `pdfjs-dist` 6.5.438; operator-list glyph extraction behind the extractor interface; `PdfExtraction` traceability record; minimum Node.js 22.13.0; with conditions (pinned version and method, fidelity regression tests before upgrades, no OCR or external processing, extraction establishes no verification, rights approval or activation). Official-corpus ingestion and related questions remain open. |
 | 2026-11-30 | Dated note added to DR-081: `Work.title`, `Source.providerAgentId` and `Source.format` deferred; `Work.extensionFields`, `Acquisition.providerAgentId` and `Locus.address` retained. |
 | 2026-11-28 | DR-081 added and approved: M1 source-kernel domain-model decisions D1–D6 (Edition `id`/`workId` only; four licence scopes, independent of attachment level; typed Locus scope target checked against scheme scope; snapshot origin ACQUISITION only; append-only core Agent and Source kinds; `node:crypto` SHA-256 hashing) and acceptance criteria M1-AC01 … M1-AC10. |

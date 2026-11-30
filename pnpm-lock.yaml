@@ -209,6 +209,18 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  packages/passages:
+    dependencies:
+      '@risewise/core':
+        specifier: workspace:*
+        version: link:../core
+      '@risewise/ingestion':
+        specifier: workspace:*
+        version: link:../ingestion
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
 packages:
 
   '@biomejs/biome@2.6.6':
