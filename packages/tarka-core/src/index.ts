@@ -10,3 +10,4 @@ export * from "./operations.js";
 export * from "./reasoning-run.js";
 export * from "./records.js";
 export * from "./store.js";
+export * from "./why-trace.js";
