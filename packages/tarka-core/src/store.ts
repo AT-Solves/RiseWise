@@ -1,4 +1,4 @@
-import type { Ulid } from "@risewise/core";
+import type { GraphemeRuntime, Ulid } from "@risewise/core";
 import type { RecordOf, RecordType, TarkaRecord } from "./records.js";
 
 /**
@@ -20,11 +20,17 @@ export interface TarkaStore {
   list<T extends RecordType>(type: T): readonly RecordOf<T>[];
 }
 
-/** Injected sources of identity and time, so the core stays deterministic. */
+/** Injected sources of identity, time and grapheme segmentation, so the core stays deterministic. */
 export interface TarkaDeps {
   readonly store: TarkaStore;
   readonly newId: () => Ulid;
   readonly now: () => string;
+  /**
+   * The grapheme segmentation runtime (DR-095 / ADR-0045). Production passes
+   * `intlGraphemeRuntime()`; its environment is determined, and fails closed,
+   * before any grapheme evaluation.
+   */
+  readonly grapheme: GraphemeRuntime;
 }
 
 export type TarkaViolationCode =

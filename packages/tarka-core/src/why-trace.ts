@@ -1,4 +1,4 @@
-import { NonEmptyString, Sha256Hex, Ulid } from "@risewise/core";
+import { NonEmptyString, SegmentationRecord, Sha256Hex, Ulid } from "@risewise/core";
 import { z } from "zod";
 import { must } from "./guards.js";
 import { conclusionOf, getRun, stageRecordsOf, uncertaintyAssessmentsOf } from "./reasoning-run.js";
@@ -63,6 +63,8 @@ export const WhyTrace = z.strictObject({
     pipeline: z.strictObject({ id: NonEmptyString, version: NonEmptyString }),
     createdAt: z.string(),
     limitations: z.array(NonEmptyString),
+    /** The run's recorded grapheme segmentation environment, shown as recorded (DR-095). */
+    segmentation: SegmentationRecord.optional(),
   }),
   conclusion: z.strictObject({
     conclusionId: Ulid,
@@ -403,6 +405,7 @@ export function buildWhyTrace(
       pipeline: run.pipeline,
       createdAt: run.createdAt,
       limitations: run.limitations,
+      ...(run.segmentation === undefined ? {} : { segmentation: run.segmentation }),
     },
     conclusion: {
       conclusionId: conclusion.id,

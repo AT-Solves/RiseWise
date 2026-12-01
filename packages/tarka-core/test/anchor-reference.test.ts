@@ -303,7 +303,7 @@ describe("checking an AnchorReference: the ten concerns", () => {
     }
   });
 
-  it("a correct VERBATIM anchor passes every evaluable deterministic check but stays PENDING on OQ-E13", () => {
+  it("a correct VERBATIM whole-Passage anchor passes every evaluable deterministic check but stays PENDING: its Passage-edge boundaries are context-dependent (DR-095)", () => {
     const { check } = setup();
     const c = check(whole1);
     expect(outcomes(c)).toEqual({
@@ -318,7 +318,8 @@ describe("checking an AnchorReference: the ten concerns", () => {
       P6_GROUNDING: "NOT_EVALUATED",
       P6_ELIGIBILITY: "NOT_EVALUATED",
     });
-    expect(result(c, "GRAPHEME_BOUNDARIES").reason).toMatch(/OQ-E13/);
+    expect(result(c, "GRAPHEME_BOUNDARIES").reason).toMatch(/DR-095/);
+    expect(result(c, "GRAPHEME_BOUNDARIES").graphemeReason).toBe("PASSAGE_CONTEXT_REQUIRED");
     expect(c.anchorValidity).toBe("PENDING");
     expect(c.pending).toEqual(["GRAPHEME_BOUNDARIES"]);
     expect(c.fullyValid).toBe(false);
@@ -514,7 +515,7 @@ describe("checking an AnchorReference: the ten concerns", () => {
     expect(wrongJoin.anchorValidity).toBe("INVALID");
   });
 
-  it("never reports VALID or fully valid while OQ-E13 is open, whatever the anchor", () => {
+  it("never reports VALID or fully valid for a whole-Passage anchor: its edges are context-dependent (DR-095)", () => {
     const cases: AnchorReferenceCheck[] = [
       setup().check(whole1),
       setup("x").check(whole1, "PARAPHRASE"),

@@ -1,4 +1,10 @@
-import type { Acquisition, Ulid } from "@risewise/core";
+import {
+  type Acquisition,
+  determineGraphemeEnvironment,
+  type GraphemeEnvironment,
+  type SegmentationRecord,
+  type Ulid,
+} from "@risewise/core";
 import { currentAcceptance, kindAssignmentScope } from "./acceptance.js";
 import {
   type AnchorReferenceCheck,
@@ -10,7 +16,7 @@ import { must, requireHumanDecision } from "./guards.js";
 import {
   type AcceptancePrincipal,
   type BasisCondition,
-  type CheckResult,
+  CheckResult,
   Conclusion,
   type Disposition,
   type GroundingBasis,
@@ -36,8 +42,8 @@ import { requireInWorkspace } from "./workspace.js";
  * Inquiry, derives its workspace from it and reads only that workspace's
  * records (DR-024). It evaluates the governed conditions that exist and
  * reports the rest honestly: only KIND_ASSIGNMENT acceptance is enabled, so
- * relationship inputs are inactive and never eligible; checks blocked by
- * OQ-E13 are PENDING, never PASS; and every claim and conclusion stays
+ * relationship inputs are inactive and never eligible; grapheme checks that
+ * cannot be settled (DR-095) are PENDING, never PASS; and every claim and conclusion stays
  * UNVERIFIED (ADR-0039 §2.6). A run never modifies any other record. The run,
  * its stage records, conclusion and uncertainty assessment are written
  * together or not at all.
@@ -61,7 +67,8 @@ export const UNVERIFIED_REASON =
 const LIMITATIONS = {
   acceptance:
     "Only KIND_ASSIGNMENT acceptance is enabled (DR-086); evidence relationships, inferences, contradictions, premises, assumptions and paraphrase faithfulness cannot be accepted, so none is an active input or an eligible basis.",
-  grapheme: "Grapheme-boundary checks are pending until OQ-E13 is decided (ADR-0038 §2.7).",
+  grapheme:
+    "Grapheme boundaries are validated within each Passage only (DR-095, ADR-0045): a boundary the Passage alone cannot settle, or any boundary in an unmatched segmentation environment, is PENDING; neighbouring-Passage context is not used (OQ-E22).",
   gates: "DR-022 evidence gates and G4 (DR-089) are not evaluated in this increment.",
   groupings:
     "Arguments are groupings only: their acceptance is DEFERRED and recording or evaluating them activates no component (DR-092).",
@@ -111,6 +118,8 @@ interface Evaluation {
   sources: RunSource[];
   rules: RuleRef[];
   limitations: string[];
+  /** Present exactly when at least one AnchorReference was evaluated (DR-095). */
+  segmentation?: SegmentationRecord;
 }
 
 /**
@@ -135,24 +144,33 @@ function inactive(
   return { record, activation: "INACTIVE", inactiveReason: reason };
 }
 
-/** Maps AnchorReference concern results to run check results; OQ-E13-blocked checks are PENDING. */
+/**
+ * Maps AnchorReference concern results to run check results. A grapheme check
+ * not evaluated for insufficient Passage context or an unmatched environment is
+ * PENDING; one blocked by a failed prerequisite is NOT_EVALUATED, like every
+ * other blocked concern (ADR-0045 §2.4).
+ */
 function anchorChecks(anchorId: Ulid, check: AnchorReferenceCheck): CheckResult[] {
   return check.results
     .filter((r) => (DETERMINISTIC_ANCHOR_CONCERNS as readonly string[]).includes(r.concern))
     .map((r): CheckResult => {
       const outcome =
-        r.outcome === "NOT_EVALUATED"
-          ? r.concern === "GRAPHEME_BOUNDARIES"
-            ? "PENDING"
-            : "NOT_EVALUATED"
+        r.outcome === "NOT_EVALUATED" &&
+        r.concern === "GRAPHEME_BOUNDARIES" &&
+        r.graphemeReason !== "PREREQUISITE_NOT_PASSED"
+          ? "PENDING"
           : r.outcome;
-      return {
+      return CheckResult.parse({
         target: ref("AnchorReference", anchorId),
         concern: r.concern,
         ...(r.rule === undefined ? {} : { rule: { ...r.rule } }),
         outcome,
         ...(r.reason === undefined ? {} : { reason: r.reason }),
-      };
+        ...(r.graphemeReason === undefined ? {} : { graphemeReason: r.graphemeReason }),
+        ...(r.graphemeSegments === undefined
+          ? {}
+          : { graphemeSegments: r.graphemeSegments.map((s) => ({ ...s, span: { ...s.span } })) }),
+      });
     });
 }
 
@@ -444,6 +462,9 @@ function evaluate(
   const rules = new Map<string, RuleRef>([
     [`${RUN_PIPELINE.id}@${RUN_PIPELINE.version}`, RUN_PIPELINE],
   ]);
+  // The segmentation environment is determined once per run, before the first anchor is
+  // evaluated and independently of anchor prerequisites (ADR-0045 §2.4).
+  let environment: GraphemeEnvironment | undefined;
   for (const anchor of anchors) {
     const r = ref("AnchorReference", anchor.id);
     if (excluded(r)) {
@@ -451,7 +472,8 @@ function evaluate(
       continue;
     }
     add("SOURCES", { record: r, activation: "NOT_APPLICABLE" });
-    const check = checkAnchorReference(deps, sources, anchor.id);
+    environment ??= determineGraphemeEnvironment(deps.grapheme);
+    const check = checkAnchorReference(deps, sources, anchor.id, environment);
     anchorResults.set(anchor.id, check);
     for (const c of anchorChecks(anchor.id, check)) {
       stages.SOURCES.checks.push(c);
@@ -774,6 +796,7 @@ function evaluate(
     sources: runSources,
     rules: [...rules.values()],
     limitations,
+    ...(environment === undefined ? {} : { segmentation: environment.record }),
   };
 }
 
@@ -837,6 +860,7 @@ function writeRun(
     acceptancesReliedOn,
     excludedInputs: notActive.map((d) => ({ record: d.record, reason: d.inactiveReason })),
     sources: evaluation.sources,
+    ...(evaluation.segmentation === undefined ? {} : { segmentation: evaluation.segmentation }),
     outputs: { stageRecordIds: stageIds, conclusionId, uncertaintyAssessmentIds: [assessmentId] },
     limitations,
     createdAt,

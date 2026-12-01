@@ -554,7 +554,8 @@ describe("StageRecord", () => {
     ) as StageRecord;
     const byConcern = new Map(sourcesStage.checks.map((c) => [c.concern, c]));
     expect(byConcern.get("GRAPHEME_BOUNDARIES")).toMatchObject({ outcome: "PENDING" });
-    expect(byConcern.get("GRAPHEME_BOUNDARIES")?.reason).toMatch(/OQ-E13/);
+    expect(byConcern.get("GRAPHEME_BOUNDARIES")?.reason).toMatch(/DR-095/);
+    expect(byConcern.get("GRAPHEME_BOUNDARIES")?.graphemeReason).toBe("PASSAGE_CONTEXT_REQUIRED");
     for (const concern of [
       "STRUCTURAL_VALIDATION",
       "SOURCE_SNAPSHOT_IDENTITY",

@@ -559,7 +559,7 @@ describe("WhyTrace: uncertainty and provenance", () => {
         ["Proposition", "P6_GROUNDING"],
       ].sort(),
     );
-    expect(u.recordedLimitations.some((l) => l.includes("OQ-E13"))).toBe(true);
+    expect(u.recordedLimitations.some((l) => l.includes("DR-095"))).toBe(true);
     expect(JSON.stringify(u)).not.toMatch(/"(score|confidence|probability|threshold)"/);
   });
 

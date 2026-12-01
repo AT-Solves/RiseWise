@@ -16,9 +16,11 @@ import { codePointLength, spanFits } from "./text.js";
  *   snapshot's DR-068 order and compared with the declared ones (ADR-0025);
  * - structural well-formedness (ADR-0026).
  *
+ * Not evaluated here: grapheme-cluster safety of spans, which is the separate
+ * check `checkGraphemeBoundaries` (DR-095 / ADR-0045), so this function never
+ * reports an anchor fully valid.
+ *
  * Not implemented, because the rules are undecided:
- * - grapheme-cluster safety of spans (pinned segmentation, OQ-E13), so no
- *   anchor is reported fully valid;
  * - the composite whole-anchor hash (OQ-E18);
  * - carrying anchors to a new snapshot (OQ-E19).
  * Structural validity says nothing about whether an anchor supports a claim.
@@ -98,7 +100,11 @@ export interface AnchorCheck {
   readonly status: "INVALID" | "VALID_PENDING_GRAPHEME_CHECK";
   readonly issues: readonly AnchorIssue[];
   readonly derivedJoins: readonly DerivedJoin[];
-  readonly graphemeSafety: { readonly status: "NOT_EVALUATED"; readonly reason: "OQ-E13" };
+  /** Grapheme safety is evaluated separately by `checkGraphemeBoundaries` (DR-095), never here. */
+  readonly graphemeSafety: {
+    readonly status: "NOT_EVALUATED";
+    readonly reason: "SEPARATE_CHECK_DR-095";
+  };
 }
 
 /** Verifies an anchor against its snapshot and Passages. Never repairs or normalises the anchor. */
@@ -213,6 +219,6 @@ export function checkEvidenceAnchor(anchor: EvidenceAnchor, ctx: SnapshotContext
     status: issues.length === 0 ? "VALID_PENDING_GRAPHEME_CHECK" : "INVALID",
     issues,
     derivedJoins,
-    graphemeSafety: { status: "NOT_EVALUATED", reason: "OQ-E13" },
+    graphemeSafety: { status: "NOT_EVALUATED", reason: "SEPARATE_CHECK_DR-095" },
   };
 }

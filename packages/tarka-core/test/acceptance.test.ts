@@ -519,6 +519,7 @@ describe("append-only history and atomicity", () => {
       store: base.deps.store,
       newId: () => (calls++ === 0 ? base.kind.id : ulid(9999)),
       now: base.deps.now,
+      grapheme: base.deps.grapheme,
     };
     const before = base.deps.store.size;
     expect(() => accept(deps, base.input())).toThrow(/append-only/);

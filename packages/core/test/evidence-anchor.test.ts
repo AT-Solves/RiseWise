@@ -17,10 +17,13 @@ const anchor = (segments: ReturnType<typeof segment>[], joins: string[]) =>
 const codes = (a: EvidenceAnchor, c = ctx) => checkEvidenceAnchor(a, c).issues.map((i) => i.code);
 
 describe("EvidenceAnchor verification", () => {
-  it("never reports an anchor fully valid while grapheme safety is undecided (OQ-E13)", () => {
+  it("never reports an anchor fully valid: grapheme safety is the separate DR-095 check", () => {
     const result = checkEvidenceAnchor(anchor([segment(A, { start: 0, end: 2 })], []), ctx);
     expect(result.status).toBe("VALID_PENDING_GRAPHEME_CHECK");
-    expect(result.graphemeSafety).toEqual({ status: "NOT_EVALUATED", reason: "OQ-E13" });
+    expect(result.graphemeSafety).toEqual({
+      status: "NOT_EVALUATED",
+      reason: "SEPARATE_CHECK_DR-095",
+    });
   });
 
   it("requires one declared join per consecutive pair", () => {

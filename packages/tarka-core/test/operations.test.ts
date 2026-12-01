@@ -1,4 +1,4 @@
-import type { Ulid } from "@risewise/core";
+import { intlGraphemeRuntime, type Ulid } from "@risewise/core";
 import { describe, expect, it } from "vitest";
 import {
   addQuestion,
@@ -193,6 +193,7 @@ describe("addQuestion atomicity", () => {
         return id;
       },
       now: () => "2026-11-30T09:00:00.000Z",
+      grapheme: intlGraphemeRuntime(),
     };
   }
 

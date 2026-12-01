@@ -1,8 +1,11 @@
 import {
   EntityRef,
   EvidenceAnchor,
+  GraphemeReason,
+  GraphemeSegmentResult,
   isWellFormedText,
   NonEmptyString,
+  SegmentationRecord,
   Sha256Hex,
   Timestamp,
   Ulid,
@@ -549,16 +552,62 @@ export type Disposition = z.infer<typeof Disposition>;
 
 /**
  * One check executed in a run, with rule identity and version where a rule
- * exists (ADR-0033 §9.2). PENDING (a required check cannot run yet, e.g.
- * OQ-E13), NOT_EVALUATED (no rule) and FAIL are never reported as PASS.
+ * exists (ADR-0033 §9.2). PENDING (a required check cannot complete yet, e.g.
+ * a grapheme boundary the Passage alone cannot settle), NOT_EVALUATED (no rule,
+ * or a prerequisite failed) and FAIL are never reported as PASS. For
+ * GRAPHEME_BOUNDARIES, ADR-0045 §2.5 adds the reason and per-segment verdicts
+ * and fixes when each is present; no other concern carries them.
  */
-export const CheckResult = z.strictObject({
-  target: RecordRef,
-  concern: NonEmptyString,
-  rule: RuleRef.optional(),
-  outcome: z.enum(["PASS", "FAIL", "PENDING", "NOT_EVALUATED", "NOT_APPLICABLE"]),
-  reason: NonEmptyString.optional(),
-});
+export const CheckResult = z
+  .strictObject({
+    target: RecordRef,
+    concern: NonEmptyString,
+    rule: RuleRef.optional(),
+    outcome: z.enum(["PASS", "FAIL", "PENDING", "NOT_EVALUATED", "NOT_APPLICABLE"]),
+    reason: NonEmptyString.optional(),
+    graphemeReason: GraphemeReason.optional(),
+    graphemeSegments: z.array(GraphemeSegmentResult).min(1).optional(),
+  })
+  .superRefine((c, ctx) => {
+    const fail = (message: string) => ctx.addIssue({ code: "custom", message });
+    if (c.concern !== "GRAPHEME_BOUNDARIES") {
+      if (c.graphemeReason !== undefined || c.graphemeSegments !== undefined) {
+        fail("graphemeReason and graphemeSegments belong to GRAPHEME_BOUNDARIES only");
+      }
+      return;
+    }
+    const decided = c.outcome === "PASS" || c.outcome === "FAIL";
+    if (decided === (c.graphemeReason !== undefined)) {
+      fail("a grapheme reason is present exactly when the check was not evaluated");
+    }
+    if (c.graphemeReason === "PREREQUISITE_NOT_PASSED" && c.outcome !== "NOT_EVALUATED") {
+      fail("a failed prerequisite is NOT_EVALUATED in the run");
+    }
+    if (
+      c.graphemeReason !== undefined &&
+      c.graphemeReason !== "PREREQUISITE_NOT_PASSED" &&
+      c.outcome !== "PENDING"
+    ) {
+      fail("an environment or Passage-context reason is PENDING in the run");
+    }
+    const segmentsExpected = decided || c.graphemeReason === "PASSAGE_CONTEXT_REQUIRED";
+    if (segmentsExpected !== (c.graphemeSegments !== undefined)) {
+      fail("per-segment verdicts are present exactly when evaluated in a MATCHED environment");
+    }
+    const verdicts = (c.graphemeSegments ?? []).flatMap((s) => [s.start, s.end]);
+    if (c.outcome === "PASS" && verdicts.some((v) => v !== "ESTABLISHED_BOUNDARY")) {
+      fail("PASS requires every boundary of every segment to be established");
+    }
+    if (c.outcome === "FAIL" && !verdicts.includes("ESTABLISHED_SPLIT")) {
+      fail("FAIL requires an established split");
+    }
+    if (
+      c.graphemeReason === "PASSAGE_CONTEXT_REQUIRED" &&
+      (verdicts.includes("ESTABLISHED_SPLIT") || !verdicts.includes("CONTEXT_DEPENDENT"))
+    ) {
+      fail("insufficient Passage context means a context-dependent boundary and no split");
+    }
+  });
 export type CheckResult = z.infer<typeof CheckResult>;
 
 /** A durable output of one pipeline stage of one run (ADR-0039 §2.2). Immutable. */
@@ -792,6 +841,12 @@ export const ReasoningRun = z.strictObject({
   acceptancesReliedOn: z.array(Ulid),
   excludedInputs: z.array(z.strictObject({ record: RecordRef, reason: InactiveReason })),
   sources: z.array(RunSource),
+  /**
+   * The grapheme segmentation environment, recorded once whenever the run
+   * evaluates at least one AnchorReference, whatever its status (DR-095;
+   * ADR-0045 §2.5). Provenance only: no serialisation, hash or identity.
+   */
+  segmentation: SegmentationRecord.optional(),
   outputs: z.strictObject({
     stageRecordIds: z.array(Ulid).length(TARKA_STAGES.length),
     conclusionId: Ulid,

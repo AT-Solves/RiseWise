@@ -1,0 +1,4 @@
+# Vendored Unicode 17.0.0 data (DR-095 / ADR-0045 §2.7) must stay byte-for-byte identical to the
+# published files: never convert line endings (their SHA-256 values are verified by tests) and never
+# flag their original whitespace.
+packages/core/test/fixtures/unicode-17.0.0/** -text -whitespace

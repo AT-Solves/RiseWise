@@ -1,7 +1,13 @@
 import {
   type AnchorIssue,
   checkEvidenceAnchor,
+  checkGraphemeBoundaries,
+  determineGraphemeEnvironment,
   EvidenceAnchor,
+  type GraphemeEnvironment,
+  type GraphemeReason,
+  type GraphemeSegmentResult,
+  type SegmentationRecord,
   type SnapshotContext,
   sliceCodePoints,
   type Ulid,
@@ -92,16 +98,23 @@ export interface AnchorConcernResult {
   readonly outcome: CheckOutcome;
   readonly issues: readonly AnchorIssue[];
   readonly reason?: string;
+  /** GRAPHEME_BOUNDARIES only: why it was not evaluated (ADR-0045 §2.4, §2.5). */
+  readonly graphemeReason?: GraphemeReason;
+  /** GRAPHEME_BOUNDARIES only: per-segment verdicts, when evaluated in a MATCHED environment. */
+  readonly graphemeSegments?: readonly GraphemeSegmentResult[];
 }
 
 export interface AnchorReferenceCheck {
   readonly anchorReferenceId: Ulid;
   readonly results: readonly AnchorConcernResult[];
+  /** The segmentation environment the grapheme concern was evaluated in (DR-095). */
+  readonly segmentation: SegmentationRecord;
   /**
    * From the deterministic concerns only: INVALID if any fails; VALID only if
    * every applicable one passes; otherwise PENDING, naming what is pending.
-   * While OQ-E13 is open the grapheme check is never evaluated, so an anchor
-   * is at most PENDING (ADR-0038 §2.7).
+   * A grapheme check that is not evaluated (insufficient Passage context or an
+   * unmatched environment) leaves the anchor at most PENDING (ADR-0038 §2.7;
+   * DR-095).
    */
   readonly anchorValidity: "INVALID" | "PENDING" | "VALID";
   readonly pending: readonly AnchorConcern[];
@@ -123,6 +136,7 @@ export const ISSUE_CONCERN: Readonly<Record<string, AnchorConcern>> = {
   CONTENT_HASH_MISMATCH: "HASH_INTEGRITY",
   PASSAGE_INTEGRITY_FAILED: "HASH_INTEGRITY",
   QUOTED_TEXT_MISMATCH: "HASH_INTEGRITY",
+  GRAPHEME_SPLIT: "GRAPHEME_BOUNDARIES",
 };
 
 const RULE_VERSION = "1";
@@ -133,14 +147,17 @@ function rule(concern: AnchorConcern) {
 
 /**
  * Evaluates the ten concerns for one anchor reference. Deterministic and
- * repeatable: the same records give the same result. Reuses the M1
- * EvidenceAnchor checks (ADR-0022 … ADR-0027) and never repairs or
- * normalises the anchor or the proposition text.
+ * repeatable: the same records and environment give the same result. Reuses
+ * the M1 EvidenceAnchor checks (ADR-0022 … ADR-0027) and the DR-095 grapheme
+ * check, and never repairs or normalises the anchor or the proposition text.
+ * A reasoning run passes the environment it determined once; otherwise it is
+ * determined here from `deps.grapheme`.
  */
 export function checkAnchorReference(
   deps: TarkaDeps,
   sources: SourceSnapshotReader,
   anchorReferenceId: Ulid,
+  environment: GraphemeEnvironment = determineGraphemeEnvironment(deps.grapheme),
 ): AnchorReferenceCheck {
   const ref = must(deps, "AnchorReference", anchorReferenceId);
   const proposition = must(deps, "Proposition", ref.propositionId);
@@ -205,13 +222,54 @@ export function checkAnchorReference(
   const hash = deterministic("HASH_INTEGRITY", ["SOURCE_SNAPSHOT_IDENTITY", "PASSAGE_BOUNDARIES"]);
   const structural = deterministic("STRUCTURAL_VALIDATION", ["SOURCE_SNAPSHOT_IDENTITY"]);
 
-  const grapheme: AnchorConcernResult = {
-    concern: "GRAPHEME_BOUNDARIES",
-    establishedBy: "DETERMINISTIC_CHECK",
-    outcome: "NOT_EVALUATED",
-    issues: [],
-    reason: "OQ-E13: no Unicode segmentation library and version is pinned (DR-064, ADR-0022 §5)",
-  };
+  const grapheme = ((): AnchorConcernResult => {
+    const concern = "GRAPHEME_BOUNDARIES";
+    const base = { concern, establishedBy: "DETERMINISTIC_CHECK", rule: rule(concern) } as const;
+    // Prerequisites (ADR-0045 §2.4): snapshot identity, passage boundaries, hash integrity.
+    const blocker = [identity, boundaries, hash].find((r) => r.outcome !== "PASS");
+    const g = checkGraphemeBoundaries(ref.anchor, ctx, environment, blocker === undefined);
+    if (g.outcome === "PASS")
+      return { ...base, outcome: "PASS", issues: [], graphemeSegments: g.segments };
+    if (g.outcome === "FAIL") {
+      return {
+        ...base,
+        outcome: "FAIL",
+        issues: g.splits.map((s) => ({
+          segment: s.segmentIndex,
+          code: "GRAPHEME_SPLIT",
+          message: `the span ${s.side} at code-point offset ${s.offset} splits an extended grapheme cluster (UAX #29 revision 47)`,
+        })),
+        graphemeSegments: g.segments,
+      };
+    }
+    if (g.reason === "PREREQUISITE_NOT_PASSED") {
+      return {
+        ...base,
+        outcome: "NOT_EVALUATED",
+        issues: [],
+        reason: `not evaluated because ${blocker?.concern ?? "SOURCE_SNAPSHOT_IDENTITY"} did not pass`,
+        graphemeReason: g.reason,
+      };
+    }
+    if (g.reason === "PASSAGE_CONTEXT_REQUIRED") {
+      return {
+        ...base,
+        outcome: "NOT_EVALUATED",
+        issues: [],
+        reason:
+          "a span boundary is context-dependent: the Passage alone cannot settle it (DR-095; neighbouring-Passage context is OQ-E22)",
+        graphemeReason: g.reason,
+        graphemeSegments: g.segments,
+      };
+    }
+    return {
+      ...base,
+      outcome: "NOT_EVALUATED",
+      issues: [],
+      reason: `the segmentation environment is ${g.reason}; no segmentation result is trusted (DR-095)`,
+      graphemeReason: g.reason,
+    };
+  })();
 
   const verbatim = ((): AnchorConcernResult => {
     const concern = "VERBATIM_TEXT_FIDELITY";
@@ -318,7 +376,12 @@ export function checkAnchorReference(
     ),
   ];
 
-  return { anchorReferenceId: ref.id, results, ...summariseAnchorChecks(results) };
+  return {
+    anchorReferenceId: ref.id,
+    results,
+    segmentation: environment.record,
+    ...summariseAnchorChecks(results),
+  };
 }
 
 /**

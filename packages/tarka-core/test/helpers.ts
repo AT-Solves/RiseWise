@@ -1,4 +1,4 @@
-import type { Ulid } from "@risewise/core";
+import { intlGraphemeRuntime, type Ulid } from "@risewise/core";
 import { memoryTarkaStore, type Origin, type TarkaDeps } from "../src/index.js";
 
 const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -29,5 +29,6 @@ export function testDeps(): TarkaDeps & { store: ReturnType<typeof memoryTarkaSt
     store: memoryTarkaStore(),
     newId: () => ulid(next++),
     now: () => new Date(Date.UTC(2026, 10, 30, 9, 0, tick++)).toISOString(),
+    grapheme: intlGraphemeRuntime(),
   };
 }
