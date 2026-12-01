@@ -38,11 +38,11 @@
 
 ## Status summary
 
-Verified against the entries below (93 entries; every entry appears exactly once in the index).
+Verified against the entries below (94 entries; every entry appears exactly once in the index).
 
 | Status | Count | Entries |
 |---|---|---|
-| APPROVED | 63 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089, DR-090, DR-091, DR-092, DR-093 |
+| APPROVED | 64 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089, DR-090, DR-091, DR-092, DR-093, DR-094 |
 | OPEN | 10 | DR-009, DR-010, DR-032, DR-041, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
 | REVIEW_REQUIRED | 14 | DR-030, DR-031, DR-034, DR-035, DR-036, DR-037, DR-038, DR-039, DR-040, DR-044, DR-045, DR-046, DR-050, DR-051 |
 | BLOCKED | 1 | DR-033 |
@@ -51,7 +51,7 @@ Verified against the entries below (93 entries; every entry appears exactly once
 | RESOLVED | 3 | DR-006, DR-058, DR-059 |
 | SUPERSEDED | 0 | — |
 | REJECTED | 0 | — |
-| **Total** | **93** | |
+| **Total** | **94** | |
 
 ## Index
 
@@ -150,6 +150,7 @@ Verified against the entries below (93 entries; every entry appears exactly once
 | DR-091 | Contradiction: inactive recording before acceptance, basis and endpoints | PRODUCT, ARCHITECTURE | APPROVED |
 | DR-092 | Argument and Counterargument: recording as durable groupings | PRODUCT, ARCHITECTURE | APPROVED |
 | DR-093 | Reasoning runs: implementation interpretations and P6 grounding classification | PRODUCT, ARCHITECTURE | APPROVED |
+| DR-094 | Development and CI runtime: Node.js 24.23.0 | TECHNICAL, OPERATIONAL | APPROVED |
 
 ---
 
@@ -1139,6 +1140,7 @@ Verified against the entries below (93 entries; every entry appears exactly once
 - **Risk if ignored:** unreproducible builds; tooling chosen ad hoc
 - **Revisit if:** a tool proves unsuitable or unsupported, or Node.js 22 leaves LTS
 - **Reviewer:** product owner · **Review trigger:** next major tooling upgrade
+- **Note (2026-12-01):** The runtime item (Node.js 22 LTS) is superseded by [DR-094](#dr-094--development-and-ci-runtime-nodejs-24230) (Node.js 24.23.0, `engines >=24.23.0 <25`). This entry is otherwise unchanged.
 
 ---
 
@@ -1186,6 +1188,7 @@ Verified against the entries below (93 entries; every entry appears exactly once
 - **Risk if ignored:** silent character loss in Sanskrit text; unverified material entering the official corpus
 - **Revisit if:** official-corpus approval, Passage segmentation or OCR governance is decided; PDF.js changes its operator-list glyph objects
 - **Reviewer:** product owner · **Review trigger:** any PDF.js upgrade; any change to the extraction method
+- **Note (2026-12-01):** Item 5 (minimum Node.js 22.13.0) is superseded by [DR-094](#dr-094--development-and-ci-runtime-nodejs-24230) (Node.js `>=24.23.0 <25`); `pdfjs-dist` 6.5.438 declares support for Node.js `>=24`. The `pdfjs-dist` pin, the extraction method and all conditions are unchanged.
 
 ---
 
@@ -1347,10 +1350,26 @@ Verified against the entries below (93 entries; every entry appears exactly once
 
 ---
 
+### DR-094 — Development and CI runtime: Node.js 24.23.0
+`TECHNICAL` `OPERATIONAL` · **APPROVED** · 2026-12-01
+- **Decision (approved 2026-12-01):** RiseWise development and continuous integration use **Node.js 24 LTS, pinned exactly to 24.23.0** in `.nvmrc`; CI's `actions/setup-node` reads that file. The root `package.json` `engines.node` constraint is **`>=24.23.0 <25`**. `@types/node` is pinned exactly to **24.19.2** (its dependency `undici-types` resolves to 7.24.6). The pinned release bundles full ICU **78.3** with Unicode **17.0** (CLDR 48.0). Changing the Node.js release is a governed change: the full test suite, the PDF.js Unicode fidelity tests and the official GraphemeBreakTest for the bundled Unicode version must pass, and the ICU and Unicode versions reported by the new release must be recorded. This decision supersedes only the runtime item of DR-080 and item 5 of DR-082; all other parts of DR-080 and DR-082 are unchanged.
+- **Why:** Node.js 22 reaches end of life on 2027-04-30; Node.js 24 is supported until 2028-04-30. An exact runtime pin is required for reproducible Unicode behaviour (the proposed grapheme-boundary decision for OQ-E13 depends on the pinned ICU and Unicode versions). Earlier Node.js 22 and 24 releases bundle different ICU and Unicode versions (for example Node.js 22.13.0: ICU 76.1 / Unicode 16.0; Node.js 24.0.0: ICU 77.1 / Unicode 16.0), so a major-line constraint alone is not reproducible.
+- **Validation evidence (local, 2026-12-01):** the official Node.js 24.23.0 linux-x64 binary (SHA-256 matching nodejs.org SHASUMS256.txt) reported ICU 78.3, Unicode 17.0, CLDR 48.0. With the configuration above, on commit `15ce17f`: frozen install, typecheck, `biome ci`, 452 of 452 tests (identical test identities and results to Node.js 22.23.5), PDF.js Unicode extraction fidelity tests, `pnpm audit --audit-level high` (no known vulnerabilities) and GraphemeBreakTest-17.0.0 (766 of 766) all passed with no runtime warnings; installing under Node.js 22.23.5 is refused by the engines constraint. `@types/node` 24.19.2 was published 2026-10-09, more than two weeks before adoption.
+- **Limitations:** validation was local (one Linux x64 container), not GitHub Actions; the SHASUMS256 file was not signature-verified; macOS and Windows were not tested. A GitHub Actions run on 24.23.0 reporting ICU 78.3 and Unicode 17.0 is required before this pin is relied on for M6.1, and its run link is to be recorded here as a dated note.
+- **Not decided:** the grapheme-boundary decision for OQ-E13 (recorded separately); any later Node.js line; Corepack replacement on future Node.js lines; application runtime or deployment (DR-008, DR-009).
+- **Sources:** product-owner approval (session, 2026-12-01; Node.js 24.23.0 validation and governance proposal) · **Related:** DR-080, DR-082, DR-064, DR-084, OQ-E13
+- **Allowed:** the pinned runtime and engines range above; patch or minor Node.js 24 updates only through a governed change meeting the validation conditions · **Not allowed:** floating `.nvmrc` values; changing the Node.js release, `engines` or `@types/node` without a governed change; relying on a runtime whose reported ICU or Unicode version differs from the recorded one for grapheme validation
+- **Risk if ignored:** silent Unicode, ICU or toolchain drift between developers, CI and recorded results
+- **Revisit if:** Node.js 24 approaches end of life (2028-04-30); a Node.js 24 release changes its bundled ICU or Unicode version; a Node.js security release requires an update; Corepack is removed from a Node.js line under consideration; GitHub Actions verification fails
+- **Reviewer:** product owner · **Review trigger:** any Node.js runtime change; the first GitHub Actions run on 24.23.0
+
+---
+
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-12-01 | DR-094 added and approved (no ADR): development and CI runtime Node.js 24.23.0, exact `.nvmrc` pin, `engines >=24.23.0 <25`, `@types/node` 24.19.2 (`undici-types` 7.24.6); bundled ICU 78.3 / Unicode 17.0; local validation evidence and limitations recorded; GitHub Actions verification pending. Dated notes added to DR-080 (runtime item) and DR-082 (item 5), which remain APPROVED with wording unchanged. Runtime configuration files not yet changed. |
 | 2026-11-30 | DR-093 added and approved with ADR-0044: M4B.4 implementation interpretations — explicit input selection, consulted records separate, candidate conclusion, unauthenticated single-user principal, exclusion-only what-if, ChallengeRun as a `CHALLENGE` mode, kinds in the Claims stage — and P6-1 grounding-classification semantics. Dated note added to DR-088 (wording unchanged); ADR-0039 status line cross-referenced. |
 | 2026-11-30 | DR-092 added and approved with ADR-0043: Argument and Counterargument recorded as durable groupings — origin as author; EvidenceRelationship / Inference / Proposition components, at least one, order and repeats preserved; Counterargument targets Argument / Inference / EvidenceRelationship (premise acceptance and Conclusion deferred); no semantic validation, revision field or descriptive text; PR-073 limitation recorded. Dated note added to DR-087 (wording unchanged); ADR-0038 status line cross-referenced. |
 | 2026-11-30 | DR-091 added and approved with ADR-0042: Contradiction recorded as an inactive proposal before `CONTRADICTION` acceptance (ADR-0033 "Required to record" / "Acceptance before recording" read as recording an active contradiction); required exact-text basis; distinct endpoints in one workspace, kept in supplied order; duplicates not rejected. Dated notes added to DR-077 and DR-087 (wording unchanged); ADR-0033 and ADR-0038 status lines cross-referenced. |
