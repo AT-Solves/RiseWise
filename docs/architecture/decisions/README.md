@@ -50,3 +50,4 @@ ADR-0001 … 0011 were accepted with the RiseWise Knowledge Source Model v0.1 ([
 | [0042](0042-contradiction-recording-basis-and-endpoints.md) | Contradiction: inactive recording before acceptance, basis and endpoints (refines 0038; clarifies 0033) | Accepted |
 | [0043](0043-argument-and-counterargument-recording.md) | Argument and Counterargument: recording as durable groupings (refines 0038) | Accepted |
 | [0044](0044-reasoning-run-implementation-interpretations-and-p6-classification.md) | Reasoning runs: implementation interpretations and P6 grounding classification (clarifies 0039) | Accepted |
+| [0045](0045-grapheme-boundary-validation-within-a-passage.md) | Grapheme-boundary validation within a Passage (resolves OQ-E13; implements 0022 §5) | Accepted |
