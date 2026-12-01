@@ -33,6 +33,12 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      # TEMPORARY (DR-094 GitHub Actions verification): record and assert the runtime versions.
+      - name: Record runtime versions (temporary DR-094 verification)
+        run: |
+          node -e 'console.log(JSON.stringify(process.versions, null, 2))'
+          node -e 'const v=process.versions; const ok=process.version==="v24.23.0"&&v.icu==="78.3"&&v.unicode==="17.0"&&typeof Intl.Segmenter==="function"; console.log("DR-094 runtime check:", process.version, "ICU", v.icu, "Unicode", v.unicode, "CLDR", v.cldr, ok?"OK":"MISMATCH"); process.exit(ok?0:1)'
+
       - name: Install dependencies from the committed lockfile
         run: pnpm install --frozen-lockfile
 
@@ -44,6 +50,10 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      # TEMPORARY (DR-094 GitHub Actions verification): list the PDF.js Unicode fidelity tests individually.
+      - name: PDF.js Unicode fidelity tests (temporary DR-094 verification)
+        run: pnpm exec vitest run packages/ingestion/test/pdfjs-extractor.test.ts --reporter=verbose
 
       - name: Dependency audit (high and critical)
         run: pnpm audit --audit-level high
