@@ -14,7 +14,7 @@ RiseWise is built first for the individual **evidence-driven researcher**. Vedic
 - **Design phase.** The Knowledge Source Model v0.1 is approved; the product requirements and decisions are documented. No schema, database or reasoning engine has been implemented yet for the current architecture.
 - **Earlier Python backend retired.** The previous Python backend was an earlier prototype and is retired as the core implementation path ([ADR-0014](docs/architecture/decisions/0014-retire-python-prototype-as-core-implementation.md)). See [Historical Python Prototype](#historical-python-prototype) below.
 - **Schema technology approved.** TypeScript is the language and Zod the runtime validation library for RiseWise domain models and validation schemas ([ADR-0013](docs/architecture/decisions/0013-typescript-and-zod-for-domain-models.md)).
-- **Development foundation (M0) approved.** Node.js 22 LTS, a pnpm workspace, strict TypeScript, Zod, Vitest, Biome and GitHub Actions ([DR-080](docs/DECISION_REGISTER.md#dr-080--m0-development-tooling-nodejs-22-lts-pnpm-workspace-vitest-biome-github-actions)). No domain schemas or application code exist yet.
+- **Development foundation (M0) approved.** Node.js 24.23.0 (runtime updated from Node.js 22 LTS by [DR-094](docs/DECISION_REGISTER.md#dr-094--development-and-ci-runtime-nodejs-24230)), a pnpm workspace, strict TypeScript, Zod, Vitest, Biome and GitHub Actions ([DR-080](docs/DECISION_REGISTER.md#dr-080--m0-development-tooling-nodejs-22-lts-pnpm-workspace-vitest-biome-github-actions)). No domain schemas or application code exist yet.
 - **Everything else is still provisional or open,** including the web framework, API server, database, local or cloud LLM providers, embeddings, search, authentication, deployment and billing. See the Decision Register.
 
 ## Development status
@@ -23,7 +23,7 @@ The M0 development foundation is in place: a pnpm workspace with one package, `p
 
 ### Developer setup
 
-Requirements: Node.js 22 (see `.nvmrc`) and Corepack, which ships with Node.js and provides the pnpm version pinned in `package.json`.
+Requirements: Node.js 24.23.0 (see `.nvmrc`) and Corepack, which ships with Node.js and provides the pnpm version pinned in `package.json`.
 
 ```bash
 corepack enable
