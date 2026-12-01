@@ -230,6 +230,24 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  packages/workbench:
+    dependencies:
+      '@risewise/core':
+        specifier: workspace:*
+        version: link:../core
+      '@risewise/ingestion':
+        specifier: workspace:*
+        version: link:../ingestion
+      '@risewise/passages':
+        specifier: workspace:*
+        version: link:../passages
+      '@risewise/tarka-core':
+        specifier: workspace:*
+        version: link:../tarka-core
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
 packages:
 
   '@biomejs/biome@2.6.6':

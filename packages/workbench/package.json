@@ -1,0 +1,18 @@
+{
+  "name": "@risewise/workbench",
+  "version": "0.0.0",
+  "private": true,
+  "description": "RiseWise M5: composition of private PDF ingestion (M2), passages and search (M3) and Tarka reasoning (M4B). Wiring only; no domain logic.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@risewise/core": "workspace:*",
+    "@risewise/ingestion": "workspace:*",
+    "@risewise/passages": "workspace:*",
+    "@risewise/tarka-core": "workspace:*",
+    "zod": "4.6.7"
+  }
+}
