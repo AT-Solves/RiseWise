@@ -1,0 +1,16 @@
+{
+  "name": "@risewise/passages",
+  "version": "0.0.0",
+  "private": true,
+  "description": "RiseWise M3: pdf.page@1 passages with physical page provenance, and exact workspace-scoped search (DR-083).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@risewise/core": "workspace:*",
+    "@risewise/ingestion": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

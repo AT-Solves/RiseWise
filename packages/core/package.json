@@ -1,0 +1,14 @@
+{
+  "name": "@risewise/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "RiseWise Source and Evidence Kernel: domain models and validation rules for approved source-layer contracts.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

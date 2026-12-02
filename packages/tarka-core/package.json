@@ -1,0 +1,15 @@
+{
+  "name": "@risewise/tarka-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tarka reasoning core (M4B): pure, deterministic reasoning records governed by DR-085 … DR-089 / ADR-0036 … ADR-0040.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@risewise/core": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

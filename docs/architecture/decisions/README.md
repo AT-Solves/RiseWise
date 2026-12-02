@@ -41,3 +41,13 @@ ADR-0001 … 0011 were accepted with the RiseWise Knowledge Source Model v0.1 ([
 | [0033](0033-llm-proposals-deterministic-validation-and-non-llm-acceptance.md) | LLM proposals, deterministic validation and non-LLM acceptance | Accepted |
 | [0034](0034-interpretation-semantics-attribution-and-llm-origin.md) | Interpretation semantics, attribution and LLM origin | Accepted |
 | [0035](0035-unsourced-propositions-grounding-and-reasoning-eligibility.md) | Unsourced propositions, grounding and reasoning eligibility | Accepted |
+| [0036](0036-tarka-reasoning-records.md) | Tarka reasoning records: Inquiry, Question, Proposition, claim role, KindAssignment and Definition | Accepted |
+| [0037](0037-tarka-acceptance-scope-uses-and-lifecycle.md) | Tarka acceptance: structured scope, seven uses and the ACCEPT / REJECT / WITHDRAW lifecycle | Accepted |
+| [0038](0038-tarka-reasoning-relationships.md) | Tarka reasoning relationships: AnchorReference, EvidenceRelationship, Inference, Contradiction, Argument and Counterargument | Accepted |
+| [0039](0039-tarka-reasoning-runs.md) | Tarka reasoning runs: ReasoningRun, StageRecord, Conclusion, uncertainty, what-if and challenge runs, interim status | Accepted |
+| [0040](0040-claim-target-layer-for-evidence-gate-g4.md) | Claim target layer for evidence gate G4: TargetLayerAssignment | Accepted |
+| [0041](0041-evidence-relationship-recording-and-inquiry-specific-use.md) | EvidenceRelationship: structural recording and inquiry-specific reasoning use (refines 0038) | Accepted |
+| [0042](0042-contradiction-recording-basis-and-endpoints.md) | Contradiction: inactive recording before acceptance, basis and endpoints (refines 0038; clarifies 0033) | Accepted |
+| [0043](0043-argument-and-counterargument-recording.md) | Argument and Counterargument: recording as durable groupings (refines 0038) | Accepted |
+| [0044](0044-reasoning-run-implementation-interpretations-and-p6-classification.md) | Reasoning runs: implementation interpretations and P6 grounding classification (clarifies 0039) | Accepted |
+| [0045](0045-grapheme-boundary-validation-within-a-passage.md) | Grapheme-boundary validation within a Passage (resolves OQ-E13; implements 0022 §5) | Accepted |

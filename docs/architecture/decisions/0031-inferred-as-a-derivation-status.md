@@ -1,6 +1,6 @@
 # ADR-0031: INFERRED as a derivation status
 
-- **Status:** Accepted (2026-11-03)
+- **Status:** Accepted (2026-11-03) · **Supplemented by** ADR-0038 (2026-11-30): `Inference` as the canonical structured representation of derivation relationships; the meaning of `INFERRED` is unchanged
 - **Decision Register:** DR-075
 - **Product owner decision:** refined Candidate 3 of the P3 product-semantics study explicitly selected (2026-11-03)
 - **Related:** DR-002, DR-003, DR-014, DR-017 (ADR-0009), DR-073 (ADR-0029), DR-074 (ADR-0030), ADR-0008, PR-022, PR-040, PR-041, PR-044, PR-050, PR-090 … PR-093, PR-160 … PR-163
