@@ -1,0 +1,18 @@
+{
+  "name": "@risewise/demo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "RiseWise M7: local research workflow demonstrator (development tool, not a production application). Composes the existing production packages; in memory only; no network, model, database or UI framework.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@risewise/core": "workspace:*",
+    "@risewise/ingestion": "workspace:*",
+    "@risewise/passages": "workspace:*",
+    "@risewise/tarka-core": "workspace:*",
+    "@risewise/workbench": "workspace:*"
+  }
+}
