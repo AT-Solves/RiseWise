@@ -551,3 +551,99 @@ describe("safety boundary: grapheme validation activates, accepts and verifies n
     expect(questions).not.toContain("~~OQ-E22~~");
   });
 });
+
+describe("own-grounding diagnostics pinned per grapheme outcome (DR-093 (8); ADR-0045 §3)", () => {
+  // Each grapheme outcome reaches P6 only through anchor validity. The diagnostic label differs;
+  // eligibility, activation, classification and status do not.
+  const cases = [
+    {
+      grapheme: "PASS",
+      text: TEXT,
+      span: { start: 4, end: 10 },
+      p6: "NOT_EVALUATED",
+      p6Reason: /DR-022 evidence gates and G4/,
+      eligibility: "NOT_EVALUATED",
+      tracedIn: "notEvaluatedConditions",
+    },
+    {
+      grapheme: "FAIL",
+      text: "re\u0301sume\u0301 here",
+      span: { start: 0, end: 2 },
+      p6: "UNMET",
+      p6Reason: /every anchor reference of the proposition is INVALID/,
+      eligibility: "NOT_ELIGIBLE",
+      tracedIn: "unmetConditions",
+    },
+    {
+      grapheme: "PENDING",
+      text: TEXT,
+      span: { start: 0, end: [...TEXT].length },
+      p6: "PENDING",
+      p6Reason: /anchor checks pending: GRAPHEME_BOUNDARIES/,
+      eligibility: "NOT_CURRENTLY_ELIGIBLE",
+      tracedIn: "pendingConditions",
+    },
+  ] as const;
+
+  for (const c of cases) {
+    it(`grapheme ${c.grapheme} → P6_GROUNDING ${c.p6} → own basis ${c.eligibility}; still UNSOURCED, inactive and UNVERIFIED`, () => {
+      const w = world(c.text, c.span);
+      const run = w.run();
+
+      // 1. The grapheme result.
+      expect(graphemeCheck(w.deps, run)?.outcome).toBe(c.grapheme);
+
+      // 2–3. The source's own anchored basis: its P6_GROUNDING diagnostic and eligibility label.
+      const source = run.groundingClassifications.find((g) => g.propositionId === w.S.id);
+      const own = source?.directSourceBases.find((b) => b.basisType === "OWN_ANCHORED_GROUNDING");
+      const p6 = own?.conditions.find((x) => x.condition === "P6_GROUNDING");
+      expect(p6?.outcome).toBe(c.p6);
+      expect(p6?.reason).toMatch(c.p6Reason);
+      expect(own?.conditions.find((x) => x.condition === "EVIDENCE_CLASSIFICATION")?.outcome).toBe(
+        "MET",
+      );
+      expect(own?.eligibility).toBe(c.eligibility);
+
+      // 4–5. No basis of any proposition is ELIGIBLE; every classification stays UNSOURCED.
+      for (const g of run.groundingClassifications) {
+        expect(g.classification).toBe("UNSOURCED");
+        expect(g.eligibleBasisKinds).toEqual([]);
+        for (const b of [...g.directSourceBases, ...g.derivationBases]) {
+          expect(b.eligibility).not.toBe("ELIGIBLE");
+        }
+      }
+      const claimBasis = run.groundingClassifications
+        .find((g) => g.propositionId === w.C.id)
+        ?.directSourceBases.find((b) => b.basisType === "EVIDENCE_RELATIONSHIP");
+      expect(claimBasis?.eligibility).toBe("NOT_ELIGIBLE");
+      expect(run.sources.every((s) => !s.reliedOn)).toBe(true);
+
+      // 6. The EvidenceRelationship stays inactive; only the accepted KIND_ASSIGNMENT is active.
+      expect(run.activeInputs).toEqual([{ type: "KindAssignment", id: w.kind.id }]);
+      expect(run.excludedInputs).toContainEqual({
+        record: { type: "EvidenceRelationship", id: w.relationship.id },
+        reason: "ACCEPTANCE_USE_NOT_ENABLED",
+      });
+
+      // 7. Claims and the conclusion stay UNVERIFIED.
+      const trace = buildWhyTrace(w.deps, { workspaceId: WS_A, runId: run.id });
+      expect(trace.conclusion.status).toBe("UNVERIFIED");
+      expect(trace.conclusion.claims.length).toBeGreaterThan(0);
+      expect(trace.conclusion.claims.every((x) => x.status === "UNVERIFIED")).toBe(true);
+
+      // WhyTrace shows the same diagnostic, filed under the matching outcome, and never qualifies.
+      const traced = trace.grounding
+        .find((g) => g.propositionId === w.S.id)
+        ?.directSourceBases.find((b) => b.basisType === "OWN_ANCHORED_GROUNDING");
+      expect(traced?.eligibility).toBe(c.eligibility);
+      expect(traced?.qualifies).toBe(false);
+      expect(traced?.[c.tracedIn].map((x) => x.condition)).toContain("P6_GROUNDING");
+      expect(trace.grounding.every((g) => g.classification === "UNSOURCED")).toBe(true);
+      expect(
+        trace.grounding.every((g) =>
+          [...g.directSourceBases, ...g.derivationBases].every((b) => !b.qualifies),
+        ),
+      ).toBe(true);
+    });
+  }
+});
