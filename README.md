@@ -35,6 +35,22 @@ Individual checks: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm tes
 
 **Continuous integration.** `.github/workflows/ci.yml` runs the same checks plus `pnpm audit` on every push and pull request. It runs on **GitHub-hosted runners** (`ubuntu-24.04`), installs only from the committed lockfile, uses no secrets and calls no other cloud service.
 
+### Local research demonstrator (M7)
+
+`pnpm demo` runs a local, in-memory research workflow over your own PDF: private-research ingestion, exact search, a verbatim EvidenceAnchor, Tarka records, a reasoning run and its "Why?" trace ([DR-096](docs/DECISION_REGISTER.md#dr-096--m7-local-research-workflow-demonstrator-scope-tsx-tooling-explicit-maximum-pdf-size)). It is a development demonstrator, not a production application: nothing is stored after the process ends, and no network, model, database or cloud service is used.
+
+```bash
+pnpm demo --help
+pnpm demo --pdf ./notes.pdf --max-bytes 20000000 \
+  --rights-attestation "My own copy, used for private research." \
+  --question "When was the treaty ratified?" \
+  --query "the treaty was ratified in 1648" \
+  --occurrence 1 --accept-evidence-kind yes \
+  --target "The treaty was ratified in 1648." --json trace.json
+```
+
+Every decision (rights attestation, occurrence, EVIDENCE kind acceptance, target) must be given explicitly as a flag or, on an interactive terminal, typed when asked; `--max-bytes` has no default. Without `--occurrence` the matches are listed and the run stops. On Windows, use Windows Terminal (UTF-8) and PowerShell line continuations (`` ` ``) or one line. The conclusion is always reported as `UNVERIFIED`, and the grounding classification is reported exactly as the run computed it; see the Decision Register for what is not yet governed.
+
 ## Licence
 
 RiseWise application code is licensed under the [Apache License 2.0](LICENSE) ([DR-042](docs/DECISION_REGISTER.md#dr-042--code-licence)). This does not cover source texts, corpora or annotations, which keep their own licences; the licence for RiseWise's own corpus and annotations is not yet decided (DR-043).

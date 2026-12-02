@@ -6,3 +6,9 @@ engineStrict: true
 # pdfjs-dist renders with an optional native canvas package; RiseWise only extracts text (M2).
 ignoredOptionalDependencies:
   - "@napi-rs/canvas"
+
+# tsx (M7 local demonstrator, DR-096) depends on esbuild. esbuild's install script only
+# validates the platform binary that pnpm already installs as an optional dependency, so no
+# dependency build script is run.
+allowBuilds:
+  esbuild: false

@@ -38,11 +38,11 @@
 
 ## Status summary
 
-Verified against the entries below (95 entries; every entry appears exactly once in the index).
+Verified against the entries below (96 entries; every entry appears exactly once in the index).
 
 | Status | Count | Entries |
 |---|---|---|
-| APPROVED | 65 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089, DR-090, DR-091, DR-092, DR-093, DR-094, DR-095 |
+| APPROVED | 66 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089, DR-090, DR-091, DR-092, DR-093, DR-094, DR-095, DR-096 |
 | OPEN | 10 | DR-009, DR-010, DR-032, DR-041, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
 | REVIEW_REQUIRED | 14 | DR-030, DR-031, DR-034, DR-035, DR-036, DR-037, DR-038, DR-039, DR-040, DR-044, DR-045, DR-046, DR-050, DR-051 |
 | BLOCKED | 1 | DR-033 |
@@ -51,7 +51,7 @@ Verified against the entries below (95 entries; every entry appears exactly once
 | RESOLVED | 3 | DR-006, DR-058, DR-059 |
 | SUPERSEDED | 0 | — |
 | REJECTED | 0 | — |
-| **Total** | **95** | |
+| **Total** | **96** | |
 
 ## Index
 
@@ -152,6 +152,7 @@ Verified against the entries below (95 entries; every entry appears exactly once
 | DR-093 | Reasoning runs: implementation interpretations and P6 grounding classification | PRODUCT, ARCHITECTURE | APPROVED |
 | DR-094 | Development and CI runtime: Node.js 24.23.0 | TECHNICAL, OPERATIONAL | APPROVED |
 | DR-095 | Grapheme-boundary validation within a Passage (resolves OQ-E13) | TECHNICAL, DATA, LICENSING | APPROVED |
+| DR-096 | M7 local research workflow demonstrator: scope, tsx tooling, explicit maximum PDF size | TECHNICAL, OPERATIONAL, PRODUCT | APPROVED |
 
 ---
 
@@ -1143,6 +1144,7 @@ Verified against the entries below (95 entries; every entry appears exactly once
 - **Revisit if:** a tool proves unsuitable or unsupported, or Node.js 22 leaves LTS
 - **Reviewer:** product owner · **Review trigger:** next major tooling upgrade
 - **Note (2026-12-01):** The runtime item (Node.js 22 LTS) is superseded by [DR-094](#dr-094--development-and-ci-runtime-nodejs-24230) (Node.js 24.23.0, `engines >=24.23.0 <25`). This entry is otherwise unchanged.
+- **Note (2026-12-02):** `tsx` 4.23.15 is added as an exact-pinned development dependency for the M7 local demonstrator by [DR-096](#dr-096--m7-local-research-workflow-demonstrator-scope-tsx-tooling-explicit-maximum-pdf-size); its `esbuild` install script is denied. This entry is otherwise unchanged.
 
 ---
 
@@ -1192,6 +1194,7 @@ Verified against the entries below (95 entries; every entry appears exactly once
 - **Revisit if:** official-corpus approval, Passage segmentation or OCR governance is decided; PDF.js changes its operator-list glyph objects
 - **Reviewer:** product owner · **Review trigger:** any PDF.js upgrade; any change to the extraction method
 - **Note (2026-12-01):** Item 5 (minimum Node.js 22.13.0) is superseded by [DR-094](#dr-094--development-and-ci-runtime-nodejs-24230) (Node.js `>=24.23.0 <25`); `pdfjs-dist` 6.5.438 declares support for Node.js `>=24`. The `pdfjs-dist` pin, the extraction method and all conditions are unchanged.
+- **Note (2026-12-02):** The M7 local demonstrator requires the maximum file size to be supplied explicitly and has no default ([DR-096](#dr-096--m7-local-research-workflow-demonstrator-scope-tsx-tooling-explicit-maximum-pdf-size)); the default maximum file size remains not decided. This entry is otherwise unchanged.
 
 ---
 
@@ -1386,10 +1389,29 @@ Verified against the entries below (95 entries; every entry appears exactly once
 
 ---
 
+### DR-096 — M7 local research workflow demonstrator: scope, tsx tooling, explicit maximum PDF size
+`TECHNICAL` `OPERATIONAL` `PRODUCT` · **APPROVED** · 2026-12-02
+- **Decision (approved 2026-12-02):**
+  1. **Scope.** M7 is a **local development demonstrator, not a production application**. It is implemented in a new package, `packages/demo`, that reuses the existing production packages (M2 ingestion, M3 passages and search, M5 workbench, Tarka M4B with M6.1) without changing them. Data is kept in memory for one process. No LLM, external API, database, web framework, authentication or cloud service is used.
+  2. **Tooling.** `tsx` is a development dependency, pinned to an exact version, used to run the TypeScript sources (`pnpm demo`), subject to repository tooling governance (DR-080 pinning and lockfile rules; DR-094 runtime).
+  3. **Maximum PDF size.** The demonstrator requires the maximum PDF size to be supplied explicitly (`--max-bytes`); no default is invented.
+  4. **Explicit decisions.** The rights attestation (DR-028) and the EVIDENCE KindAssignment acceptance (DR-077, DR-086) are explicit user decisions and are never inferred from other inputs.
+- **Implementation record (2026-12-02):** `tsx` **4.23.15** (MIT; published 2026-09-20; `engines` `node >=18.0.0`), a root `devDependencies` entry pinned exactly and recorded in the lockfile. Its only dependency is `esbuild` (`~0.28.0`, resolved to **0.28.2**, MIT) with esbuild's platform binaries as optional dependencies. esbuild's install script is not run: `pnpm-workspace.yaml` denies it (`allowBuilds: esbuild: false`); the platform binary is installed by pnpm as an optional dependency and `tsx` works without the script. The lockfile also records `vite`'s optional peers `esbuild` and `tsx` as resolved, with no version change to `vite` or `vitest`. Verified locally on Node.js 24.23.0: frozen install, `pnpm audit` (no known vulnerabilities), and the demonstrator run through `tsx`.
+- **Why:** a usable, locally executable research workflow over the approved M0–M6.1 baseline; plain Node.js cannot run the sources without an experimental flag and a custom resolve hook; DR-082 leaves the default maximum file size undecided.
+- **Not decided:** the default maximum file size (DR-082, unchanged); any production application, application framework, API server, database, persistence, authentication or deployment (DR-008, DR-009); a Source or Agent registry; Windows or macOS CI; any change to acceptance, eligibility, grounding or status rules.
+- **Sources:** product-owner approval (session, 2026-12-02; M7.1 authorisation following the M7 readiness assessment) · **Related:** DR-007, DR-008, DR-009, DR-024, DR-028, DR-077, DR-079, DR-080, DR-082, DR-086, DR-093, DR-094, DR-095
+- **Allowed:** the local demonstrator as described; `tsx` at the pinned version for running TypeScript sources in development · **Not allowed:** treating the demonstrator as a production application or as approval of any DR-008 item; a default maximum PDF size; inferring the rights attestation or any acceptance; enabling or activating evidence relationships; changing any claim or conclusion status; network, model or cloud use; running dependency build scripts without a governed change; floating the `tsx` version
+- **Risk if ignored:** the demonstrator mistaken for a product decision; unreviewed tooling or install-time code; implied user decisions
+- **Revisit if:** `tsx` or `esbuild` stops supporting the pinned Node.js line or reports a vulnerability; the Node.js pin changes (DR-094); the default maximum file size is decided; M7 is to become an application
+- **Reviewer:** product owner · **Review trigger:** any `tsx` or `esbuild` upgrade; M7.2
+
+---
+
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-12-02 | DR-096 added and approved (no ADR): M7 local research workflow demonstrator — development demonstrator in `packages/demo`, not a production application; in memory only; no LLM, external API, database, web framework, authentication or cloud service; `tsx` 4.23.15 as an exact-pinned development dependency (esbuild 0.28.2, its install script denied); `--max-bytes` required with no default; rights attestation and EVIDENCE kind acceptance never inferred. Dated notes added to DR-080 and DR-082 (wording unchanged). |
 | 2026-12-01 | DR-095 added and approved with ADR-0045 (D1): grapheme-boundary validation within a Passage under UAX #29 revision 47 / Unicode 17.0.0 / ICU 78.3 on Node.js 24.23.0, locale tag `en`; nine context probes; self-test `risewise.grapheme.self-test@1` (locale check, conjunct canary S1′, revision-49 GB9c discriminators S2 and S3); fail-closed outcomes; additive run-scoped provenance; deterministic differential corpus; Unicode 17.0.0 test data under the Unicode License V3. OQ-E13 resolved; OQ-E22 (neighbouring-Passage context) opened. Dated notes added to DR-064, DR-081, DR-087, DR-088 and DR-094 (wording unchanged). No accepted ADR edited; no activation, eligibility or status change. |
 | 2026-12-01 | Dated note added to DR-094 (wording unchanged): GitHub Actions run 46661200438 verified Node.js 24.23.0 with ICU 78.3 / Unicode 17.0 / CLDR 48.0 on the M0–M3 baseline (150 of 150 tests, PDF.js fidelity 11 of 11, typecheck, Biome, audit); the 302 M4B–M5 tests remain locally validated only. |
 | 2026-12-01 | DR-094 added and approved (no ADR): development and CI runtime Node.js 24.23.0, exact `.nvmrc` pin, `engines >=24.23.0 <25`, `@types/node` 24.19.2 (`undici-types` 7.24.6); bundled ICU 78.3 / Unicode 17.0; local validation evidence and limitations recorded; GitHub Actions verification pending. Dated notes added to DR-080 (runtime item) and DR-082 (item 5), which remain APPROVED with wording unchanged. Runtime configuration files not yet changed. |
