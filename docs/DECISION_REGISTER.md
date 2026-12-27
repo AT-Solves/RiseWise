@@ -38,11 +38,11 @@
 
 ## Status summary
 
-Verified against the entries below (95 entries; every entry appears exactly once in the index).
+Verified against the entries below (101 entries; every entry appears exactly once in the index). DR-096 is reserved by an open pull request and is not yet recorded here.
 
 | Status | Count | Entries |
 |---|---|---|
-| APPROVED | 65 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089, DR-090, DR-091, DR-092, DR-093, DR-094, DR-095 |
+| APPROVED | 71 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089, DR-090, DR-091, DR-092, DR-093, DR-094, DR-095, DR-097, DR-098, DR-099, DR-100, DR-101, DR-102 |
 | OPEN | 10 | DR-009, DR-010, DR-032, DR-041, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
 | REVIEW_REQUIRED | 14 | DR-030, DR-031, DR-034, DR-035, DR-036, DR-037, DR-038, DR-039, DR-040, DR-044, DR-045, DR-046, DR-050, DR-051 |
 | BLOCKED | 1 | DR-033 |
@@ -51,7 +51,7 @@ Verified against the entries below (95 entries; every entry appears exactly once
 | RESOLVED | 3 | DR-006, DR-058, DR-059 |
 | SUPERSEDED | 0 | — |
 | REJECTED | 0 | — |
-| **Total** | **95** | |
+| **Total** | **101** | |
 
 ## Index
 
@@ -152,6 +152,12 @@ Verified against the entries below (95 entries; every entry appears exactly once
 | DR-093 | Reasoning runs: implementation interpretations and P6 grounding classification | PRODUCT, ARCHITECTURE | APPROVED |
 | DR-094 | Development and CI runtime: Node.js 24.23.0 | TECHNICAL, OPERATIONAL | APPROVED |
 | DR-095 | Grapheme-boundary validation within a Passage (resolves OQ-E13) | TECHNICAL, DATA, LICENSING | APPROVED |
+| DR-097 | Local OCR authorisation for private research | TECHNICAL, LICENSING, PRIVACY | APPROVED |
+| DR-098 | Recognised text as derived source snapshots | ARCHITECTURE, DATA, SECURITY | APPROVED |
+| DR-099 | Verification of recognised and corrected text | DATA, SCHOLARLY | APPROVED |
+| DR-100 | Search and use of recognised text | PRODUCT, DATA | APPROVED |
+| DR-101 | OCR tooling, licences, offline execution and integrity | TECHNICAL, LICENSING, SECURITY | APPROVED |
+| DR-102 | OCR configuration and resource limits | TECHNICAL, SECURITY | APPROVED |
 
 ---
 
@@ -1165,6 +1171,7 @@ Verified against the entries below (95 entries; every entry appears exactly once
 - **Reviewer:** product owner · **Review trigger:** next change to these schemas
 - **Note (2026-11-30):** Final M1 field review approved: `Work.title`, `Source.providerAgentId` and `Source.format` are deferred and not modelled (Work titles and metadata need a decision; the provider is recorded on the Acquisition; file formats on the Manifest). `Work.extensionFields` (ADR-0011), `Acquisition.providerAgentId` and `Locus.address` (the address within the scheme, without the scheme prefix) are retained. Decisions D1–D6 above are unchanged.
 - **Note (2026-12-01):** Under [DR-095](#dr-095--grapheme-boundary-validation-within-a-passage-resolves-oq-e13), anchor validation may report grapheme safety (PASS) for boundaries established in the pinned environment; M1-AC05's restriction continues to apply wherever DR-095 does not establish them. This entry is otherwise unchanged.
+- **Note (2026-12-27):** [DR-098](#dr-098--recognised-text-as-derived-source-snapshots) adds the `RECOGNITION` and `CORRECTION` snapshot origins for OCR only, with mandatory fail-closed protection against AnchorReferences and reasoning runs during M8; D4 remains in force for all other derivations. This entry is otherwise unchanged.
 
 ---
 
@@ -1192,6 +1199,7 @@ Verified against the entries below (95 entries; every entry appears exactly once
 - **Revisit if:** official-corpus approval, Passage segmentation or OCR governance is decided; PDF.js changes its operator-list glyph objects
 - **Reviewer:** product owner · **Review trigger:** any PDF.js upgrade; any change to the extraction method
 - **Note (2026-12-01):** Item 5 (minimum Node.js 22.13.0) is superseded by [DR-094](#dr-094--development-and-ci-runtime-nodejs-24230) (Node.js `>=24.23.0 <25`); `pdfjs-dist` 6.5.438 declares support for Node.js `>=24`. The `pdfjs-dist` pin, the extraction method and all conditions are unchanged.
+- **Note (2026-12-27):** [DR-097](#dr-097--local-ocr-authorisation-for-private-research) supersedes only the condition "No OCR … is authorised", and only for local, explicitly started OCR of private `USER_SUPPLIED` uploads; the "no external processing" condition and all other parts of this entry are unchanged.
 
 ---
 
@@ -1229,6 +1237,7 @@ Verified against the entries below (95 entries; every entry appears exactly once
 - **Risk if ignored:** empty or OCR-derived Passages presented as source text; failed collation hidden behind a single status
 - **Revisit if:** a verification-state mapping, OQ-E13 or OCR governance is decided
 - **Reviewer:** product owner · **Review trigger:** any change to page representation or verification disclosure
+- **Note (2026-12-27):** [DR-099](#dr-099--verification-of-recognised-and-corrected-text) maps verification records to derived states for OCR recognition and correction snapshots only, scoped to the exact artifact verified; the general mapping named under "Not decided" remains open, and D2 (exclusion of invisible OCR text layers) is unchanged. This entry is otherwise unchanged.
 
 ---
 
@@ -1386,10 +1395,135 @@ Verified against the entries below (95 entries; every entry appears exactly once
 
 ---
 
+### DR-097 — Local OCR authorisation for private research
+`TECHNICAL` `LICENSING` `PRIVACY` · **APPROVED** · 2026-12-27
+- **Decision (approved 2026-12-27):**
+  1. **Scope.** Optical character recognition (OCR) is authorised only for Acquisitions received through the private `USER_SUPPLIED` pathway (DR-028), within the owner's private research workspace (DR-024).
+  2. **Local and offline only.** Rasterisation, preprocessing, recognition and the loading of engines, models and assets use no network (DR-101). Cloud OCR, external APIs and any external processing are outside this authorisation.
+  3. **Explicit initiation.** Each OCR run is started explicitly by the workspace user for a named Acquisition and a resolved processing profile. Ingestion never starts OCR; no background or automatic OCR exists.
+  4. **Derivation statement.** Before the first recognition of an Acquisition, the user records a separate statement that their rights cover making a machine-readable derivative for private research (ADR-0012 use `DERIVE`). It is recorded exactly as given, alongside the existing rights attestation, and is not a verified licence. Its wording is OQ-L16.
+  5. **Official corpus.** Official-corpus material remains blocked (DR-082).
+  6. **Derivatives.** Page images, raw OCR output, recognised text and corrections inherit the Source's rights and workspace scope (source-model.md §19) and are never shared, exported, redistributed or externally processed.
+  7. **Partial supersession.** This decision supersedes DR-082's condition "No OCR … is authorised" only within items 1–6. DR-082's condition "no external processing" remains in full force. DR-082's wording is unchanged.
+- **Why:** scanned sources (for example, user-supplied PDFs whose pages are all `IMAGE_ONLY`) cannot be searched or examined without OCR; a narrowly scoped, local authorisation keeps the rights, privacy and no-external-processing rules intact.
+- **Not decided:** OCR of official-corpus material; shared or public use of OCR derivatives; cloud or external OCR (DR-009, DR-031); evidence use of recognised text (DR-100, OQ-E26).
+- **Sources:** product-owner approval (session, 2026-12-27; M8.0 OCR governance package, revision 2, approved with conditions and the DR-099 clarification) · **Related:** DR-009, DR-023, DR-024, DR-028, DR-031, DR-082, DR-098, DR-101, [ADR-0012](architecture/decisions/0012-conservative-rights-policy-silence-is-not-permission.md)
+- **Allowed:** local OCR of private uploads, explicitly started by the workspace user · **Not allowed:** automatic or background OCR; OCR of official-corpus material; any network use during OCR; treating the derivation statement as a verified licence; sharing, exporting or externally processing OCR derivatives
+- **Risk if ignored:** unlicensed derivation; data egress; OCR silently broadening the private pathway
+- **Revisit if:** DR-009 or DR-031 is decided; official-corpus acquisition is governed; OQ-L16 is answered
+- **Reviewer:** product owner; legal (statement wording) · **Review trigger:** before any OCR run on a real document
+
+---
+
+### DR-098 — Recognised text as derived source snapshots
+`ARCHITECTURE` `DATA` `SECURITY` · **APPROVED** · 2026-12-27
+- **Decision (approved 2026-12-27):**
+  1. **Immutable original.** The PDF bytes, Acquisition, `PdfExtraction` and acquisition snapshot are never modified by OCR.
+  2. **Recognition snapshots.** Recognised text exists only in a new derived SourceSnapshot of the same Source with `producedBy {kind: "RECOGNITION", recognitionRunId}`, linked by `DERIVED_FROM` to the acquisition snapshot and by provenance to the Acquisition and the PDF SHA-256 ([ADR-0046](architecture/decisions/0046-recognised-text-as-derived-source-content.md)).
+  3. **Page images** are write-once, content-addressed artefacts identified by SHA-256, each produced by a `rasterise` activity. They are evidence references, not source content.
+  4. **Recognition runs** are immutable records of: engine identity and version; each model file's identity and SHA-256; the complete resolved profile and its hash ([ADR-0047](architecture/decisions/0047-ocr-provider-profile-and-offline-execution-architecture.md)); the rasteriser and preprocessing chain; the isolation level (DR-101); and per page, the page-image hash, the raw engine output (stored and hashed) and the recognised text exactly as emitted with its ADR-0027 hash.
+  5. **Multiple runs** may coexist against the same Source. None is preferred, activated or selected automatically.
+  6. **Corrections.** A human correction creates a new SourceSnapshot with `producedBy {kind: "CORRECTION", basisSnapshotId}`, linked by `CORRECTS` to its basis, carrying the source-model.md §9 correction list and `correct` provenance. No snapshot is edited in place.
+  7. **Content identity** is unchanged (DR-072 / ADR-0028). Processing data is provenance, never identity.
+  8. **Lifecycle and corpus.** OCR does not change a Source's lifecycle state (source-model.md §5). Recognition and correction snapshots are not added to any CorpusState during M8.
+  9. **Partial supersession** of DR-081 D4 for the `RECOGNITION` and `CORRECTION` origins only. DR-081's wording is unchanged.
+  10. **Mandatory fail-closed protection.** Any change that introduces the `RECOGNITION` or `CORRECTION` origins must, in the same change, make every path that can create an AnchorReference, build an EvidenceAnchor from a search match, or execute a reasoning run refuse any snapshot whose `producedBy.kind` is not `ACQUISITION`: no record is written and the refusal is explicit. This applies throughout M8, whatever the snapshot's verification state, until a separate decision resolves OQ-E26.
+     - **Implementation acceptance criterion:** tests must demonstrate the refusal at every applicable entry point. On `main` at `a478974` these are: tarka-core `createAnchorReference`; `checkAnchorReference` as used within runs; `executeReasoningRun`, `executeWhatIfRun` and `executeChallengeRun`, including the shared evaluation path that reads `snapshotContext` and AnchorReferences reaching a run as inputs, dependencies or consulted records; workbench `evidenceAnchorFromSearchMatch` and `passageIndexSourceReader` (`snapshotContext`, `sourceContext`); the M7 demonstrator's selection and run steps if PR #2 is merged; and any entry point added later. Each non-`ACQUISITION` origin is tested at each entry point, at creation and again at run time (defence in depth), and an inventory test fails if a new exported entry point that accepts a snapshot reader or an AnchorReference input lacks such a test.
+- **Why:** derived snapshots and the `DERIVED_FROM` and `CORRECTS` relations are already part of the approved source model (DR-014, DR-055, source-model.md §4 and §9); reusing them avoids a parallel model, keeps the original immutable and keeps every quotation traceable to page image, engine, model and profile. Introducing the new origins without the protection would let recognised text reach Tarka through existing paths.
+- **Not decided:** SourceSnapshot hash serialisation (ADR-0028 §6); loci and citation schemes for recognised text (OQ-E14); preference between snapshots; CorpusState inclusion after M8; holding changes (OQ-E27); Tarka use (OQ-E26).
+- **Sources:** product-owner approval (session, 2026-12-27; M8.0 OCR governance package, revision 2, conditions 1 and 5) · **Related:** DR-014, DR-055, DR-059, DR-072, DR-081, DR-097, DR-099, DR-100, [ADR-0004](architecture/decisions/0004-immutable-content-addressed-snapshots.md), [ADR-0005](architecture/decisions/0005-preserve-original-text.md), [ADR-0018](architecture/decisions/0018-sourcesnapshot-granularity.md), [ADR-0021](architecture/decisions/0021-acquired-bytes-and-decoded-passage-text.md), [ADR-0028](architecture/decisions/0028-sourcesnapshot-content-identity-for-hashing.md), [ADR-0046](architecture/decisions/0046-recognised-text-as-derived-source-content.md)
+- **Allowed:** append-only derived snapshots and provenance as described · **Not allowed:** modifying the original PDF, Acquisition, extraction, acquisition snapshot or any earlier recognition or correction snapshot; engine, model, profile or entity IDs in content identity; introducing the new origins without the fail-closed protection and its tests; including recognition or correction snapshots in a CorpusState during M8
+- **Risk if ignored:** corrupted originals; untraceable OCR text; recognised text entering reasoning without governance
+- **Revisit if:** OQ-E26 or OQ-E27 is decided; the ADR-0028 §6 serialisation is chosen
+- **Reviewer:** product owner · **Review trigger:** any change to `SourceSnapshot.producedBy`
+
+---
+
+### DR-099 — Verification of recognised and corrected text
+`DATA` `SCHOLARLY` · **APPROVED** · 2026-12-27
+- **Decision (approved 2026-12-27):**
+  1. **Separate concepts, separate records.** OCR recognition = the recognition run and its `recognise` provenance. Human collation = a `VerificationRecord` (`EDITION_COLLATION`, method `HUMAN_COLLATION`, `evidenceRef` naming the page-image hash). Accent review = a separate `VerificationRecord` (`ACCENT_PRESERVED`, human method). Human correction = a `CORRECTION` snapshot with `correct` provenance. Expert verification = method `EXPERT_REVIEW`, unavailable until DR-048 decides who qualifies. Source authority (ADR-0008 authority assessment), rights (ADR-0012 licence records) and evidence eligibility (DR-079, DR-093) are governed elsewhere and are never set or inferred by OCR or verification.
+  2. **What human verification establishes.** Only the fidelity of an exact recognised or corrected text artifact to the scanned page image, within the scope of the review performed. It does not establish the historical authenticity of the edition, the authority of the source, the correctness of the original printed text, the truth of any proposition expressed in the text, copyright permission, or evidence eligibility under Tarka. Verification is not acceptance, and acceptance is not verification (DR-077).
+  3. **Exact-artifact scope.** A verification-derived state applies only to the exact text artifact identified by the `VerificationRecord`'s `target` and its `contentHash`. A PASS for one Passage never implies the verification of any other Passage, nor of the SourceSnapshot that contains it. Snapshot-level verification is never inferred from Passage-level reviews, however many Passages have been reviewed; any future snapshot-level coverage rule requires a separately defined and approved criterion (OQ-E27). A VerificationRecord yields a derived state for recognised or corrected text only when its target is a single Passage and carries that Passage's content hash; a record without a content hash, or one targeting a SourceSnapshot or a sample, yields no derived state for any Passage it does not identify exactly, until a snapshot-level criterion is approved (OQ-E27).
+  4. **No transfer between versions.** A corrected snapshot has its own Passage hashes, so no verification of earlier text applies to it. Corrected text undergoes its own collation and, where applicable, its own accent review.
+  5. **Derived states (recognition and correction snapshots only; per exact artifact):** the existing source-model.md §8 vocabulary is used — no collation record for the artifact's hash → `UNVERIFIED`; at least one human-collation PASS and no FAIL or PARTIAL for that hash → `HUMAN_VERIFIED`; a FAIL → `FAILED`; both PASS and FAIL → `DISPUTED`; `EXPERT_VERIFIED` unavailable until DR-048; a PARTIAL result is reported as recorded with no state assigned. The accent-review result is reported separately beside the derived state.
+  6. **Mandatory disclosures** with every derived state: the reviewer's identity is caller-supplied and unauthenticated (PR-192); whether the reviewer is the agent who made the correction; and the scope of the review.
+  7. **No new statuses.** "Image only", "OCR processed" and "OCR run aborted" are processing facts read from records. "OCR unverified" = `UNVERIFIED` with the `RECOGNITION` origin; "human corrected" = the `CORRECTION` origin with its own derived state; "rejected" = `FAILED`.
+  8. **Accent review method.** `ACCENT_PRESERVED` may use the methods `HUMAN_COLLATION` and `EXPERT_REVIEW` (`EXPERT_REVIEW` only once DR-048 is decided) in addition to the automated method in the source-model.md §8 starter table.
+  9. **DR-084 D3 remains open.** The general mapping of verification records to derived states for decoded text is not decided here.
+- **Why:** keeps verification honest, narrow and attached to the exact text reviewed; reuses the approved verification model instead of adding a second vocabulary; binding to the content hash prevents verification from silently extending to other Passages, whole snapshots or changed text.
+- **Not decided:** the general mapping (DR-084 D3); snapshot-level verification coverage (OQ-E27); expert qualification (DR-048); accent-review criteria and self-verification (OQ-V16, OQ-P04).
+- **Sources:** product-owner approval (session, 2026-12-27; M8.0 OCR governance package, revision 2, condition 4 and the exact-artifact clarification) · **Related:** DR-016, DR-048, DR-077, DR-079, DR-084, DR-093, DR-098, [ADR-0008](architecture/decisions/0008-separate-provenance-authority-verification-licence-availability.md), [ADR-0046](architecture/decisions/0046-recognised-text-as-derived-source-content.md), source-model.md §8
+- **Allowed:** recording collation and accent reviews against exact text artifacts and page images · **Not allowed:** new verification statuses; extending a verification to another Passage, to a whole SourceSnapshot or to another text version; inferring snapshot-level verification from Passage-level reviews; presenting verification as authenticity, authority, correctness, truth, rights permission or evidence eligibility; `EXPERT_VERIFIED` before DR-048 is decided
+- **Risk if ignored:** OCR text presented as verified or authoritative; verification leaking onto unreviewed or edited text
+- **Revisit if:** DR-048 or DR-084 D3 is decided; OQ-V16 or OQ-E27 is answered
+- **Reviewer:** product owner; Sanskrit expert (accent review) · **Review trigger:** before any review interface or review records are implemented
+
+---
+
+### DR-100 — Search and use of recognised text
+`PRODUCT` `DATA` · **APPROVED** · 2026-12-27
+- **Decision (approved 2026-12-27):**
+  1. **Owner-only search.** Recognition and correction Passages are searchable only in the owner's private workspace, by exact code points; nothing is normalised.
+  2. **Mandatory labels.** Every match carries its origin (`RECOGNITION` or `CORRECTION`), its DR-099 derived state, the recognition run and profile reference, and its physical PDF page. Matches from different origins are never merged or deduplicated.
+  3. **Holding.** A Source's holding stays `IMAGE_ONLY` while its recognised text is unverified (source-model.md §10). Any holding change awaits OQ-E27.
+  4. **No substitution.** Unverified recognised text is never presented or cited as source text, never substitutes for requested source material (DR-019, ADR-0010, PR-152) and is never commentary evidence (DR-047). It may be cited only as machine-recognised text of a named PDF page, with its derived state.
+  5. **No AnchorReferences during M8.** No AnchorReference may be created against any recognition or correction Passage during M8, whatever its verification state; this is enforced fail-closed under DR-098 item 10. OQ-E26 remains open for a separately governed decision.
+  6. **Third-party OCR layers.** Invisible OCR text layers supplied in a PDF remain excluded (DR-084 D2) and are never imported as recognised text.
+  7. **Distinct concepts.** Search visibility does not imply source verification; source verification does not imply evidence eligibility; human acceptance does not establish truth. DR-077, DR-079, DR-086, DR-093 and DR-095 are unchanged; no FACT or EVIDENCE classification, EvidenceRelationship activation, P6 eligibility or claim or conclusion status change follows from OCR, search or verification.
+- **Why:** makes scanned material findable for its owner without weakening source integrity or Tarka governance.
+- **Not decided:** Tarka use of recognised text (OQ-E26); holding transitions (OQ-E27); query-side variant matching (OQ-E25).
+- **Sources:** product-owner approval (session, 2026-12-27; M8.0 OCR governance package, revision 2, conditions 1 and 5) · **Related:** DR-019, DR-021, DR-047, DR-077, DR-079, DR-084, DR-086, DR-093, DR-095, DR-098, DR-099, [ADR-0010](architecture/decisions/0010-no-silent-merging-no-substitution.md), PR-152
+- **Allowed:** owner-only, fully labelled search of recognition and correction Passages · **Not allowed:** unlabelled results; citing unverified recognised text as source text; substitution; commentary evidence; AnchorReferences against recognition or correction Passages during M8; inferring evidence status from search or verification
+- **Risk if ignored:** OCR errors entering reasoning as source text
+- **Revisit if:** OQ-E26 or OQ-E27 is decided
+- **Reviewer:** product owner · **Review trigger:** before search integration
+
+---
+
+### DR-101 — OCR tooling, licences, offline execution and integrity
+`TECHNICAL` `LICENSING` `SECURITY` · **APPROVED** · 2026-12-27
+- **Decision (approved 2026-12-27):**
+  1. **Provider independence.** OCR engines are used only through the ADR-0047 provider interface. Core business logic names no engine. A failure of the configured engine is never answered by switching to another.
+  2. **Offline principles.** (1) OCR processing must not require network access. (2) Engines, models and all other required assets must be locally available before processing. (3) RiseWise makes no external network calls during OCR execution. (4) Child processes run with argument arrays, never through a shell, with a cleaned environment (no proxy, telemetry or update variables; asset locations passed as explicit arguments). (5) Network isolation is enforced by the operating system where the operating system and deployment support it. (6) Where technical isolation cannot be guaranteed, the limitation is disclosed before execution and explicitly acknowledged by the user. (7) No message or record states that offline execution is guaranteed when only application-level restrictions apply. (8) Engine executables and model files are checked against approved SHA-256 values before use. (9) Any missing or unverifiable required asset stops processing safely before any page is processed; nothing is recorded as complete.
+  3. **Isolation levels, recorded on every run:** *application-level* — RiseWise code opens no network connections and OCR modules contain no network client (verified by tests); this does not prevent a third-party executable from opening connections. *Operating-system-level* — isolation enforced by the operating system and confirmed by a local check that makes no external connection. *Deployment-level* — isolation provided by the environment (for example an air-gapped machine or a container without networking), recorded as declared by the operator and labelled as declared. Windows operating-system isolation has not been demonstrated; Windows runs are treated as application-level until it is demonstrated and recorded.
+  4. **Third-party licence gate.** DR-042 covers RiseWise's own code only. For OCR: no GPL- or AGPL-licensed code is linked into or redistributed with RiseWise; external executables are installed by the user and invoked as separate processes, subject to legal confirmation; each model file's licence and SHA-256 are recorded before use.
+  5. **No generative OCR.** Generative or vision-language-model OCR engines are not permitted while DR-017 / ADR-0009 stand.
+  6. **Integration** is by Node.js subprocess. A Python sidecar is not approved (DR-008 unchanged).
+  7. **Tesseract 5** is the first adapter candidate for engineering reasons only (licence, local command-line operation, structured output with confidence, determinism, retrainability). Sanskrit, conjunct and Vedic-accent recognition have not been demonstrated and must not be claimed until measured on real pages against ground truth.
+  8. **Deferred:** PaddleOCR (pending a sidecar decision); the page rasteriser (OQ-E23).
+- **Why:** offline execution must be a demonstrated and disclosed property, not an assumption; engine choice must not leak into core logic.
+- **Not decided:** the rasteriser (OQ-E23); the Python sidecar (DR-008); legal confirmation of external-tool use; Windows operating-system isolation.
+- **Sources:** product-owner approval (session, 2026-12-27; M8.0 OCR governance package, revision 2, condition 3) · **Related:** DR-008, DR-009, DR-017, DR-023, DR-028, DR-031, DR-042, DR-080, DR-082, DR-094, DR-097, [ADR-0009](architecture/decisions/0009-llm-output-is-never-a-source.md), [ADR-0047](architecture/decisions/0047-ocr-provider-profile-and-offline-execution-architecture.md)
+- **Allowed:** local engines through the provider interface, with verified assets and recorded isolation · **Not allowed:** network use during OCR; shell invocation; unverified assets; silent fallback between engines; claiming guaranteed offline execution without operating-system or deployment evidence; linking or redistributing GPL or AGPL code; generative OCR engines; claiming recognition quality without measurement
+- **Risk if ignored:** data egress; tampered binaries or models; misleading offline claims; licence breach
+- **Revisit if:** operating-system isolation is demonstrated on a platform; DR-008 or DR-017 changes; a second adapter is proposed
+- **Reviewer:** product owner; security reviewer; legal · **Review trigger:** before the first real engine adapter
+
+---
+
+### DR-102 — OCR configuration and resource limits
+`TECHNICAL` `SECURITY` · **APPROVED** · 2026-12-27
+- **Decision (approved 2026-12-27):**
+  1. OCR processing profiles and resource limits are explicit, validated, versioned and recorded with each run ([ADR-0047](architecture/decisions/0047-ocr-provider-profile-and-offline-execution-architecture.md)).
+  2. No resource limit or quality threshold has a built-in default; each is supplied explicitly or approved as a documented default.
+  3. The following require explicit approval, or an explicitly supplied value per run, before any real document is processed: maximum input size; maximum pages per run; maximum rasterisation resolution; maximum decoded pixels per page; per-page and total-run timeouts; concurrency; the temporary-files root and its disk quota; maximum raw output size per page; retention of page images and raw output.
+  4. Fixed rules: page results are write-once; interrupted runs resume by result key; PDFs and images are untrusted input (DR-023); raw engine output is parsed by a strict, size-limited parser; core business logic reads no environment variables or configuration files.
+- **Why:** safe processing of untrusted, large inputs without arbitrary hidden limits (zero hardcoding).
+- **Not decided:** the values in item 3; the default maximum file size (DR-082, unchanged).
+- **Sources:** product-owner approval (session, 2026-12-27; M8.0 OCR governance package, revision 2, condition 7) · **Related:** DR-023, DR-082, DR-101, [ADR-0047](architecture/decisions/0047-ocr-provider-profile-and-offline-execution-architecture.md)
+- **Allowed:** explicitly configured limits and profiles · **Not allowed:** hidden defaults; hardcoded document, language, script, engine or threshold assumptions in core logic
+- **Risk if ignored:** resource exhaustion; irreproducible runs
+- **Revisit if:** values are approved or measured
+- **Reviewer:** product owner; security reviewer · **Review trigger:** before any real document is processed
+
+---
+
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | DR-097 … DR-102 added and approved with ADR-0046 and ADR-0047 (M8.0 OCR governance): local, explicitly started OCR for private research only (supersedes DR-082's "No OCR" condition within that scope; "no external processing" unchanged); recognised text as derived `RECOGNITION` and `CORRECTION` snapshots with `rasterise` / `recognise` provenance and mandatory fail-closed protection of every AnchorReference and reasoning-run path during M8 (supersedes DR-081 D4 for these origins only); verification of recognised text through the existing records and derived states, scoped to the exact artifact verified, with no snapshot-level inference (the general DR-084 D3 mapping remains open); labelled owner-only search with no AnchorReferences during M8; offline, integrity and third-party licence rules with disclosed isolation levels; explicit configuration and resource limits. Dated notes added to DR-081, DR-082 and DR-084 (wording unchanged). source-model.md §§3, 5, 6, 8 and 9 amended (dated notes; provenance activities `rasterise` and `recognise`). OQ-E23 … OQ-E27, OQ-L16, OQ-V16 and OQ-P04 opened. DR-096 remains reserved by an open pull request. |
 | 2026-12-01 | DR-095 added and approved with ADR-0045 (D1): grapheme-boundary validation within a Passage under UAX #29 revision 47 / Unicode 17.0.0 / ICU 78.3 on Node.js 24.23.0, locale tag `en`; nine context probes; self-test `risewise.grapheme.self-test@1` (locale check, conjunct canary S1′, revision-49 GB9c discriminators S2 and S3); fail-closed outcomes; additive run-scoped provenance; deterministic differential corpus; Unicode 17.0.0 test data under the Unicode License V3. OQ-E13 resolved; OQ-E22 (neighbouring-Passage context) opened. Dated notes added to DR-064, DR-081, DR-087, DR-088 and DR-094 (wording unchanged). No accepted ADR edited; no activation, eligibility or status change. |
 | 2026-12-01 | Dated note added to DR-094 (wording unchanged): GitHub Actions run 46661200438 verified Node.js 24.23.0 with ICU 78.3 / Unicode 17.0 / CLDR 48.0 on the M0–M3 baseline (150 of 150 tests, PDF.js fidelity 11 of 11, typecheck, Biome, audit); the 302 M4B–M5 tests remain locally validated only. |
 | 2026-12-01 | DR-094 added and approved (no ADR): development and CI runtime Node.js 24.23.0, exact `.nvmrc` pin, `engines >=24.23.0 <25`, `@types/node` 24.19.2 (`undici-types` 7.24.6); bundled ICU 78.3 / Unicode 17.0; local validation evidence and limitations recorded; GitHub Actions verification pending. Dated notes added to DR-080 (runtime item) and DR-082 (item 5), which remain APPROVED with wording unchanged. Runtime configuration files not yet changed. |

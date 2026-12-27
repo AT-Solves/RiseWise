@@ -51,3 +51,5 @@ ADR-0001 … 0011 were accepted with the RiseWise Knowledge Source Model v0.1 ([
 | [0043](0043-argument-and-counterargument-recording.md) | Argument and Counterargument: recording as durable groupings (refines 0038) | Accepted |
 | [0044](0044-reasoning-run-implementation-interpretations-and-p6-classification.md) | Reasoning runs: implementation interpretations and P6 grounding classification (clarifies 0039) | Accepted |
 | [0045](0045-grapheme-boundary-validation-within-a-passage.md) | Grapheme-boundary validation within a Passage (resolves OQ-E13; implements 0022 §5) | Accepted |
+| [0046](0046-recognised-text-as-derived-source-content.md) | Recognised text as derived source content (adds to 0021 and 0004) | Accepted |
+| [0047](0047-ocr-provider-profile-and-offline-execution-architecture.md) | OCR provider, profile and offline-execution architecture | Accepted |
