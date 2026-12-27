@@ -29,6 +29,7 @@ Categories: **L** licensing/legal · **V** Vedic/Sanskrit facts and conventions 
 | OQ-L14 | Clarification requests to VedaWeb (per layer: vnh, aufrecht, padapāṭha, Lubotsky, Zurich, translations) on upstream rights, needed before any VedaWeb layer can be shared evidence (ADR-0012). | Product owner (correspondence) | §22.6 |
 | OQ-L15 | Required uses per use context (which of STORE / DISPLAY / REDISTRIBUTE / DERIVE / COMMERCIAL_USE / EXTERNAL_PROCESSING each context needs) — policy configuration, part of OQ-L01. | Product owner + legal | §7.1 |
 | OQ-L13 | DCS: confirm licence version (3.0 vs 4.0, C-005). Vidyut: confirm the data-bundle licence (code is MIT [V]). Sanskrit Heritage: confirm LGPLLR terms [S]. Cologne dictionaries: confirm per-dictionary terms under the repository's CC BY-SA 4.0 [V]. | Curator | research |
+| OQ-L16 | Wording and legal sufficiency of the user's derivation (`DERIVE`) statement before OCR; rights in ground-truth transcriptions used as test fixtures, and whether they may be committed. | Legal | DR-097 |
 
 ## V — Vedic/Sanskrit facts and conventions (provisional in the `vedic-sanskrit` extension)
 
@@ -49,6 +50,7 @@ Categories: **L** licensing/legal · **V** Vedic/Sanskrit facts and conventions 
 | OQ-V13 | Böhtlingk's Aṣṭādhyāyī (1887) as a public-domain collation print. | [K] | ex. 03 |
 | OQ-V14 | Vedic coverage and accent handling in DCS (believed unaccented [K]); Vedic and grammar coverage in Ambuda. | [K] | research |
 | OQ-V15 | List of dictionaries in the Cologne collection (Monier-Williams, Böhtlingk–Roth, Grassmann, Apte). | [K] | research |
+| OQ-V16 | Criteria for an accent review of recognised text: which accent systems are in scope and what counts as a PASS. | — (open) | DR-099, §8 |
 
 ## E — Engineering and model
 
@@ -76,6 +78,11 @@ Categories: **L** licensing/legal · **V** Vedic/Sanskrit facts and conventions 
 | ~~OQ-E20~~ | **Resolved 2026-11-03** — segments are non-empty; every consecutive pair must have a mechanically derived DR-069 relation (`CONTINUOUS` or `DISCONTINUOUS`), so reverse order, overlap and identical repeated spans are not well-formed; a Passage may repeat only in consecutive segments joined `DISCONTINUOUS`; same-Passage `CONTINUOUS` neighbours must be expressed as one segment; structural only, not evidential sufficiency (DR-070, [ADR-0026](architecture/decisions/0026-evidenceanchor-structural-well-formedness.md)). Normalisation behaviour and violation reporting remain open. *(Was: "Segment well-formedness: may segments overlap, may a Passage appear more than once, may segments be in reverse text order, must adjacent segments in one Passage be merged? (DR-067; source order defined by DR-068; join relations defined by DR-069, which defines no relation for these configurations)")* | schema design |
 | OQ-E21 | Source-layer verification state vs Tarka's treatment and display of unavailable or unverifiable evidence (e.g. withheld, hash-only or tombstoned text). (DR-067, DR-022; partly reasoning layer) | Tarka design |
 | OQ-E22 | May neighbouring Passages supply grapheme context for span boundaries that the Passage alone cannot settle (DR-095), for example across `pdf.page@1` page breaks? If so: which neighbour counts (DR-068 order, physical page adjacency); how pages without a Passage, unavailable, WITHHELD or HASH_ONLY neighbours and the first and last Passage of a snapshot are treated; how CONTINUOUS cross-passage joins are handled; and what integrity or verification the neighbour needs. (DR-095, DR-083 P4, DR-068) | Tarka / source design |
+| OQ-E23 | Which page rasteriser should OCR use: PDF.js decoding of embedded page images without a canvas; PDF.js with `@napi-rs/canvas` (would amend DR-082's exclusion); Poppler (GPL, external process); or MuPDF (AGPL)? Selection by measured fidelity and licence. (DR-101) | Engineering + legal; before M8.2 |
+| OQ-E24 | Where are OCR processing profiles stored (generic examples in the repository vs per workspace), and how are profile versions retired? (ADR-0047) | Product owner; provisional answer for M8.1 |
+| OQ-E25 | Should search offer an optional, disclosed query-side way to match Unicode variants that OCR engines emit (e.g. precomposed vs decomposed nukta) without normalising stored text? (OQ-E03, DR-100) | Engineering + Sanskrit expert |
+| OQ-E26 | May AnchorReferences and reasoning runs use OCR recognition or correction snapshots, and under which recorded disclosure (text origin in run provenance; DR-022 gates; P6)? Until decided, all such paths fail closed (DR-098, DR-100). | Product owner; separate governance after M8 |
+| OQ-E27 | Snapshot-level coverage for recognised text: by what separately defined criterion, if any, may Passage-level verification records support a snapshot-level verification statement, and when does verified recognised text change a Source's holding from `IMAGE_ONLY` to `PARTIAL_TEXT` or `FULL_TEXT`? Until decided, no snapshot-level verification is inferred and holding stays `IMAGE_ONLY` (DR-099, DR-100; DR-021). | Product owner |
 
 ## P — Product and people
 
@@ -84,3 +91,4 @@ Categories: **L** licensing/legal · **V** Vedic/Sanskrit facts and conventions 
 | OQ-P01 | Is a Sanskritist available for collation, scheme confirmation (OQ-V*) and Vedic verification? |
 | OQ-P02 | Commercial intent and tier timeline (drives OQ-L01). |
 | OQ-P03 | Who sends permission requests to providers (OQ-L10, OQ-L11)? Drafts can be prepared on request. |
+| OQ-P04 | Who reviews OCR output, how much review effort is accepted, and may a person verify their own correction (DR-099)? |
