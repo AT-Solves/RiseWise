@@ -53,3 +53,4 @@ ADR-0001 … 0011 were accepted with the RiseWise Knowledge Source Model v0.1 ([
 | [0045](0045-grapheme-boundary-validation-within-a-passage.md) | Grapheme-boundary validation within a Passage (resolves OQ-E13; implements 0022 §5) | Accepted |
 | [0046](0046-recognised-text-as-derived-source-content.md) | Recognised text as derived source content (adds to 0021 and 0004) | Accepted |
 | [0047](0047-ocr-provider-profile-and-offline-execution-architecture.md) | OCR provider, profile and offline-execution architecture | Accepted |
+| [0048](0048-five-layer-presentation-architecture.md) | Five-layer presentation architecture | Accepted |

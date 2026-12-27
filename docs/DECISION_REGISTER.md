@@ -38,11 +38,11 @@
 
 ## Status summary
 
-Verified against the entries below (101 entries; every entry appears exactly once in the index). DR-096 is reserved by an open pull request and is not yet recorded here.
+Verified against the entries below (104 entries; every entry appears exactly once in the index). DR-096 is reserved by an open pull request and is not yet recorded here. DR-104, DR-105, DR-106 and DR-109 are reserved for proposed UX decisions that have not been decided.
 
 | Status | Count | Entries |
 |---|---|---|
-| APPROVED | 71 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089, DR-090, DR-091, DR-092, DR-093, DR-094, DR-095, DR-097, DR-098, DR-099, DR-100, DR-101, DR-102 |
+| APPROVED | 74 | DR-001, DR-002, DR-003, DR-004, DR-005, DR-007, DR-011, DR-012, DR-013, DR-014, DR-015, DR-016, DR-017, DR-018, DR-019, DR-020, DR-021, DR-022, DR-023, DR-024, DR-025, DR-026, DR-027, DR-028, DR-042, DR-052, DR-053, DR-054, DR-055, DR-056, DR-057, DR-060, DR-061, DR-062, DR-063, DR-064, DR-067, DR-068, DR-069, DR-070, DR-071, DR-072, DR-073, DR-074, DR-075, DR-076, DR-077, DR-078, DR-079, DR-080, DR-081, DR-082, DR-083, DR-084, DR-085, DR-086, DR-087, DR-088, DR-089, DR-090, DR-091, DR-092, DR-093, DR-094, DR-095, DR-097, DR-098, DR-099, DR-100, DR-101, DR-102, DR-103, DR-107, DR-108 |
 | OPEN | 10 | DR-009, DR-010, DR-032, DR-041, DR-043, DR-047, DR-048, DR-049, DR-065, DR-066 |
 | REVIEW_REQUIRED | 14 | DR-030, DR-031, DR-034, DR-035, DR-036, DR-037, DR-038, DR-039, DR-040, DR-044, DR-045, DR-046, DR-050, DR-051 |
 | BLOCKED | 1 | DR-033 |
@@ -51,7 +51,7 @@ Verified against the entries below (101 entries; every entry appears exactly onc
 | RESOLVED | 3 | DR-006, DR-058, DR-059 |
 | SUPERSEDED | 0 | — |
 | REJECTED | 0 | — |
-| **Total** | **101** | |
+| **Total** | **104** | |
 
 ## Index
 
@@ -158,6 +158,9 @@ Verified against the entries below (101 entries; every entry appears exactly onc
 | DR-100 | Search and use of recognised text | PRODUCT, DATA | APPROVED |
 | DR-101 | OCR tooling, licences, offline execution and integrity | TECHNICAL, LICENSING, SECURITY | APPROVED |
 | DR-102 | OCR configuration and resource limits | TECHNICAL, SECURITY | APPROVED |
+| DR-103 | Staged UX delivery authorisation | PRODUCT, OPERATIONAL | APPROVED |
+| DR-107 | Meaning-preserving user-facing terminology | PRODUCT | APPROVED |
+| DR-108 | Design-system and UI tooling | TECHNICAL, OPERATIONAL | APPROVED |
 
 ---
 
@@ -242,6 +245,7 @@ Verified against the entries below (101 entries; every entry appears exactly onc
 - **Note (2026-11-28):** The product owner authorised milestone M0 (development foundation) as the next step: licence, workspace, TypeScript configuration, Zod dependency, test runner, lint/format and CI only ([DR-042](#dr-042--code-licence), [DR-080](#dr-080--m0-development-tooling-nodejs-22-lts-pnpm-workspace-vitest-biome-github-actions)). M0 adds no domain schemas, database, importers, corpus downloads, Tarka, LLM integration, embeddings, UI, authentication or deployment; each of those still requires its own explicit approval. This entry is otherwise unchanged.
 - **Note (2026-11-28):** The product owner authorised milestone M1 (Source and Evidence Kernel): TypeScript + Zod domain models and validation rules for approved source-layer contracts (ADR-0001 … ADR-0028), limited to components whose semantics are already decided. Open items remain blocked: grapheme segmentation (OQ-E13), SourceSnapshot hash serialisation (ADR-0028 §6), composite EvidenceAnchor hash (OQ-E18), rights mapping per use context (OQ-L01, OQ-L15), the evidence-relationship representation and reasoning records. M1 adds no PDF ingestion, segmentation, database, Tarka, LLM integration, status computation, UI, API, authentication or deployment. This entry is otherwise unchanged.
 - **Note (2026-11-30):** The product owner approved the M4A Tarka reasoning architecture, recorded as DR-085 … DR-089 (ADR-0036 … ADR-0040). M4A is architecture only: implementing it (M4B), activating direct-source evidence and any status rules each require separate authorisation. This entry is otherwise unchanged.
+- **Note (2026-12-27):** The product owner approved the staged UX delivery plan ([DR-103](#dr-103--staged-ux-delivery-authorisation)), the five-layer presentation architecture ([ADR-0048](architecture/decisions/0048-five-layer-presentation-architecture.md)), meaning-preserving terminology ([DR-107](#dr-107--meaning-preserving-user-facing-terminology)) and design-system tooling ([DR-108](#dr-108--design-system-and-ui-tooling)). UX-1a (framework-independent design tokens, the Quiet Intelligence theme, the `en-IN` localisation catalogue, product configuration, the status-to-presentation mapping, configuration validation and enforcement checks) is approved for planning; its implementation begins only after the product owner reviews and authorises the UX-1a implementation plan. No UI framework, application, API, persistence, authentication, LLM integration, Knowledge Hub ingestion or publication, or deployment is authorised, and PR-220 is unchanged. This entry is otherwise unchanged.
 
 ### DR-008 — Proposed technical defaults
 `TECHNICAL` · **PROPOSED** · 2026-10-26
@@ -1519,10 +1523,88 @@ Verified against the entries below (101 entries; every entry appears exactly onc
 
 ---
 
+### DR-103 — Staged UX delivery authorisation
+`PRODUCT` `OPERATIONAL` · **APPROVED** · 2026-12-27
+- **Decision (approved 2026-12-27):**
+  1. **Staged delivery.** RiseWise user-experience delivery proceeds in stages: UX-1a design-system foundation (framework-independent design tokens, the Quiet Intelligence theme, the `en-IN` localisation catalogue, product configuration, the status-to-presentation mapping, configuration validation and enforcement checks); UX-1b components; UX-2 local API; UX-3 researcher guided-mode MVP; UX-4 evidence interactions; UX-5 persistence; UX-6 administration.
+  2. **Separate authorisation per stage.** Each stage requires its own product-owner authorisation, recorded as a dated note on DR-007.
+  3. **UX-1a.** UX-1a is approved for planning. Its implementation begins only after the product owner has reviewed and authorised the UX-1a implementation plan.
+  4. **Not authorised.** This decision authorises no UI framework, application, API, persistence, authentication, LLM integration, Knowledge Hub ingestion or publication, or deployment. PR-220 is unchanged.
+- **Why:** PR-220 and DR-007 keep UI out of scope until explicitly approved; a staged authorisation lets the design foundation start without committing to an application stack, API, persistence or LLM.
+- **Not decided:** the conversation model without an approved LLM, local access levels, Knowledge Hub presentation and application architecture (reserved as DR-104, DR-105, DR-106 and DR-109, not yet decided); authorisation of UX-1a implementation and of every later stage.
+- **Sources:** product-owner approval (session, 2026-12-27; UX-0 governance decision package, approved with execution conditions) · **Related:** DR-007, DR-008, DR-080, DR-107, DR-108, PR-220, [ADR-0048](architecture/decisions/0048-five-layer-presentation-architecture.md)
+- **Allowed:** UX-1a planning; documentation and design · **Not allowed:** UX-1a implementation before its plan is authorised; starting any later stage without its own authorisation; reading this decision as approving a UI framework, API, database, authentication, LLM integration, official-corpus ingestion or publication, or deployment
+- **Risk if ignored:** UI work built on unapproved foundations; scope creep across the whole experience
+- **Revisit if:** the product owner changes the delivery mode or the stage order
+- **Reviewer:** product owner · **Review trigger:** each UX stage
+
+---
+
+### DR-107 — Meaning-preserving user-facing terminology
+`PRODUCT` · **APPROVED** · 2026-12-27
+- **Decision (approved 2026-12-27):**
+  1. **Per concept and state.** User-facing status terms are defined per concept and state, never per internal token. A token used by several concepts (for example `UNVERIFIED`) has a separate term for each concept.
+  2. **Meaning preserved.** Each term has help text that preserves the governed meaning. A term never implies more certainty, verification or authority than the state establishes.
+  3. **Reserved states.** States that exist in governance but cannot yet occur are not displayed.
+  4. **Central management.** All user-facing text is managed in the localisation catalogue through an exhaustive mapping from domain states to terms ([ADR-0048](architecture/decisions/0048-five-layer-presentation-architecture.md)); no term is written into components or business logic.
+  5. **Initial `en-IN` mapping:**
+
+     | Concept | Internal state | Term | Help text (meaning preserved) |
+     |---|---|---|---|
+     | Claim or conclusion status | `UNVERIFIED` | Not yet evaluated | Status evaluation hasn't been completed (ADR-0032). |
+     | Claim status (reserved) | `INSUFFICIENT_EVIDENCE` | Insufficient evidence | The evidence available to the evaluation isn't enough to establish the claim's standing. |
+     | Claim status (reserved) | `CONTESTED` / `CONTRADICTED` / `INFERRED` | Contested / Contradicted / Inferred | As defined by their governing decisions. |
+     | Grounding | `DIRECTLY_SOURCED` | Directly sourced | — |
+     | Grounding | `DERIVED` | Derived | Grounded through accepted reasoning. |
+     | Grounding | `UNSOURCED` | Not source-grounded | No eligible source basis under current rules (DR-079). |
+     | Check or condition outcome | `PENDING` | Not yet determinable | A required check can't be completed yet. |
+     | Check or condition outcome | `NOT_EVALUATED` | Not evaluated | No governed rule evaluates this yet. |
+     | Source verification | `UNVERIFIED` | Text not verified | — |
+     | Source verification | `HUMAN_VERIFIED` | Human verified | Matches the page as reviewed; doesn't establish truth or authority (DR-099). |
+     | Source verification (reserved) | `EXPERT_VERIFIED` | Expert verified | Unavailable until DR-048 is decided. |
+     | Source verification | `DISPUTED` | Disputed | Conflicting reviews of this text. |
+     | Acceptance | `ACCEPT` / `REJECT` / `WITHDRAW` | Accepted by you / Rejected / Withdrawn | Acceptance authorises use; it isn't a verdict (DR-077). |
+     | Licence | `USER_ATTESTED_UNVERIFIED` | Your rights statement (not verified) | — |
+
+  6. **Changes.** Changing a term's wording is a localisation change. Changing a term's meaning requires a governed change.
+  7. **Disclosure levels.** Progressive-disclosure levels are named "At a glance", "In detail" and "Full record", so they do not collide with the navigation area "Explore". "Insights" may name a section only if every item in it shows its status.
+- **Why:** several tokens are shared by distinct concepts, and some proposed labels would have misstated their meaning (for example, "No Source Linked" for `UNSOURCED`, which is false when an anchor exists but is not eligible, and "Awaiting Review" for `PENDING`, which implies a human review that the state does not involve).
+- **Not decided:** terms for future features; other locales; the general verification mapping (DR-084 D3, unchanged).
+- **Sources:** product-owner approval (session, 2026-12-27; UX-0 governance decision package) · **Related:** DR-028, DR-048, DR-076, DR-077, DR-079, DR-084, DR-093, DR-099, DR-103, [ADR-0032](architecture/decisions/0032-unverified-and-insufficient-evidence-claim-statuses.md), [ADR-0048](architecture/decisions/0048-five-layer-presentation-architecture.md)
+- **Allowed:** the terms above, managed in the localisation catalogue · **Not allowed:** merging distinct states under one term; terms that change the governed meaning; displaying reserved states; terms written into components or business logic
+- **Risk if ignored:** users misreading status, verification or grounding; terminology drifting from governance
+- **Revisit if:** a status, grounding class or verification state is added or its meaning changes; a new locale is added
+- **Reviewer:** product owner · **Review trigger:** any change to a governed state or its term
+
+---
+
+### DR-108 — Design-system and UI tooling
+`TECHNICAL` `OPERATIONAL` · **APPROVED** · 2026-12-27
+- **Decision (approved 2026-12-27):**
+  1. **UX-1a adds no external dependency.** Its tooling is:
+     - design tokens defined in TypeScript as the single source of truth, generating CSS custom properties with a Node script;
+     - the localisation catalogue and product configuration as typed modules validated with Zod (DR-062);
+     - a WCAG contrast test over the semantic text and surface pairs;
+     - a hard-coded-string check using the TypeScript compiler API;
+     - a raw-style-value check (hexadecimal colours, `rgb()`, pixel values outside the token sources);
+     - dependency-boundary checks using Biome `noRestrictedImports` and an import-graph test.
+  2. **Proposed for UX-1b, not approved by this decision.** React and React DOM, Playwright and axe for Playwright, each pinned exactly, and vendored fonts (Inter, Source Serif 4, JetBrains Mono, under the SIL Open Font License) with their licence texts and SHA-256 values recorded. These require the UX-1b authorisation and the application-architecture decision (reserved as DR-109). React and Vite are not approved for application development by this decision.
+  3. **Excluded.** No runtime font CDN, CSS utility framework or third-party component library is used without a further decision.
+- **Why:** the design foundation should centralise tokens, terminology and checks without committing to an application framework, and without dependencies that overlap or scatter raw style values.
+- **Not decided:** the UI framework, API and persistence technology (reserved as DR-109); the UX-1b dependency set and its exact versions.
+- **Sources:** product-owner approval (session, 2026-12-27; UX-0 governance decision package, approved with execution conditions) · **Related:** DR-042, DR-062, DR-080, DR-094, DR-101, DR-103, DR-107, [ADR-0048](architecture/decisions/0048-five-layer-presentation-architecture.md)
+- **Allowed:** the UX-1a tooling above · **Not allowed:** adding any UX-1b dependency, font file or framework before UX-1b is authorised; a runtime font CDN; a CSS utility framework; a third-party component library without a further decision
+- **Risk if ignored:** scattered styling; overlapping component systems; unreviewed dependencies
+- **Revisit if:** UX-1b is authorised; DR-109 is decided; a check proves insufficient
+- **Reviewer:** product owner · **Review trigger:** UX-1b authorisation; any dependency addition
+
+---
+
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | DR-103, DR-107 and DR-108 added and approved with ADR-0048 (UX-0): staged UX delivery, with UX-1a (framework-independent design tokens, Quiet Intelligence theme, `en-IN` localisation catalogue, product configuration, status-to-presentation mapping, configuration validation and enforcement checks) approved for planning, its implementation awaiting authorisation of its plan; five-layer presentation architecture; meaning-preserving terminology per concept and state, with the initial `en-IN` mapping; UX-1a tooling with no new dependency, and UX-1b tooling proposed only. No UI framework, API, persistence, authentication, LLM integration, Knowledge Hub ingestion or publication, or deployment is approved; React and Vite are not approved for application development. Dated note added to DR-007 (wording unchanged). PR-220 unchanged. DR-104, DR-105, DR-106 and DR-109 reserved for proposed UX decisions. |
 | 2026-12-27 | DR-097 … DR-102 added and approved with ADR-0046 and ADR-0047 (M8.0 OCR governance): local, explicitly started OCR for private research only (supersedes DR-082's "No OCR" condition within that scope; "no external processing" unchanged); recognised text as derived `RECOGNITION` and `CORRECTION` snapshots with `rasterise` / `recognise` provenance and mandatory fail-closed protection of every AnchorReference and reasoning-run path during M8 (supersedes DR-081 D4 for these origins only); verification of recognised text through the existing records and derived states, scoped to the exact artifact verified, with no snapshot-level inference (the general DR-084 D3 mapping remains open); labelled owner-only search with no AnchorReferences during M8; offline, integrity and third-party licence rules with disclosed isolation levels; explicit configuration and resource limits. Dated notes added to DR-081, DR-082 and DR-084 (wording unchanged). source-model.md §§3, 5, 6, 8 and 9 amended (dated notes; provenance activities `rasterise` and `recognise`). OQ-E23 … OQ-E27, OQ-L16, OQ-V16 and OQ-P04 opened. DR-096 remains reserved by an open pull request. |
 | 2026-12-01 | DR-095 added and approved with ADR-0045 (D1): grapheme-boundary validation within a Passage under UAX #29 revision 47 / Unicode 17.0.0 / ICU 78.3 on Node.js 24.23.0, locale tag `en`; nine context probes; self-test `risewise.grapheme.self-test@1` (locale check, conjunct canary S1′, revision-49 GB9c discriminators S2 and S3); fail-closed outcomes; additive run-scoped provenance; deterministic differential corpus; Unicode 17.0.0 test data under the Unicode License V3. OQ-E13 resolved; OQ-E22 (neighbouring-Passage context) opened. Dated notes added to DR-064, DR-081, DR-087, DR-088 and DR-094 (wording unchanged). No accepted ADR edited; no activation, eligibility or status change. |
 | 2026-12-01 | Dated note added to DR-094 (wording unchanged): GitHub Actions run 46661200438 verified Node.js 24.23.0 with ICU 78.3 / Unicode 17.0 / CLDR 48.0 on the M0–M3 baseline (150 of 150 tests, PDF.js fidelity 11 of 11, typecheck, Biome, audit); the 302 M4B–M5 tests remain locally validated only. |
